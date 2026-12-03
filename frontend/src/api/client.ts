@@ -7,6 +7,7 @@ import {
 } from "../camera-data";
 import type { CameraFiles } from "../camera-store";
 import type { AlprAccess } from "../alpr-access";
+import { isDirect, loadDirect } from "../direct-layers";
 
 // Two modes:
 //  - dev/server: talk to the FastAPI backend ("/api/...", proxied by Vite).
@@ -105,7 +106,8 @@ export interface ViewSpec {
 
 export interface Meta {
   baked_at?: string;
-  /** When the scheduled job last refreshed the live layers (flights, fires, …). */
+  /** When the Pages workflow last refreshed the live layers (flights, fires,
+   *  …); carried between runs, so never older than the previous deploy's. */
   live_at?: string;
 }
 
@@ -146,6 +148,13 @@ export const api = {
   /** Overlay layer GeoJSON. */
   layerUrl: (name: string) =>
     STATIC ? `data/layers/${name}.geojson` : `${API_BASE}/api/layers/${name}`,
+  /** A layer's GeoJSON. The static site reads the few direct layers
+   *  (direct-layers.ts: quakes, weather alerts) straight from their source,
+   *  falling back to the baked snapshot on any error or timeout. */
+  layerData: (name: string): Promise<GeoJSON.FeatureCollection> => {
+    const baked = () => getJSON<GeoJSON.FeatureCollection>(api.layerUrl(name));
+    return STATIC && isDirect(name) ? loadDirect(name).catch(baked) : baked();
+  },
   /** Sourced "who can search this plate reader" profiles. Fetched once per page
    *  load; a failure clears the cache so the next call retries. */
   alprAccess: (): Promise<AlprAccess> => {
@@ -173,9 +182,10 @@ export const api = {
     ),
   /** One layer's snapshot for one day. */
   historyUrl: (day: string, name: string) => `data/history/${day}/${name}.geojson`,
-  /** Build-time metadata (static mode only). */
+  /** Build-time metadata (static mode only). Cache-busted per minute, like
+   *  layerTimes (Pages serves data with a 10-minute max-age). */
   meta: () =>
     STATIC
-      ? getJSON<Meta>("data/meta.json").catch(() => ({}) as Meta)
+      ? getJSON<Meta>(`data/meta.json?t=${Math.floor(Date.now() / 60_000)}`).catch(() => ({}) as Meta)
       : Promise.resolve({} as Meta),
 };

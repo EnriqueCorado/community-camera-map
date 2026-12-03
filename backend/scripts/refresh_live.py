@@ -1,14 +1,22 @@
 """Refresh the fast-changing, keyless layers of the static site in place.
 
-Run by the scheduled GitHub Pages workflow (every 15 min) right before the
-build, so the public site's live layers stay fresh without a server. It only
-overwrites a layer's file when the fetch succeeds — on failure the committed
-(last baked) file is kept. Nothing is committed back to git.
+Run by every GitHub Pages workflow run right before the build, so the public
+site's live layers stay fresh without a server. It only overwrites a layer's
+file when the fetch succeeds — on failure the last good copy (carried between
+runs in CI's cache, else the committed one) is kept. Nothing is committed back
+to git.
 
     cd backend && uv run python scripts/refresh_live.py            # fast layers
     cd backend && uv run python scripts/refresh_live.py --hourly   # + haze, webcams
+    cd backend && uv run python scripts/refresh_live.py --daily    # OpenStreetMap places
     cd backend && uv run python scripts/refresh_live.py --weekly   # nationwide service lists
     cd backend && uv run python scripts/refresh_live.py --keyed    # road ops (511 / OHGO keys)
+    cd backend && uv run python scripts/refresh_live.py --carry-in ../live-state   # CI cache
+    cd backend && uv run python scripts/refresh_live.py --carry-out ../live-state
+
+--daily and --weekly refresh only their own tier (CI runs the fast refresh
+on every run first; which slower tiers are due is decided by data age in
+scripts/freshness.py, not by which cron fired).
 
 Keys: none needed. The Windy list is refreshed separately in CI
 (`--only windy-webcams`) so its key never shares a process with the step that
@@ -31,6 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import httpx
 from bake import SOURCES  # noqa: E402 - sibling script
+from freshness import carry_in, carry_out  # noqa: E402 - sibling script
 
 from app.core.config import get_settings
 from app.layers import service as _registry  # noqa: F401 - loads every pack before one is imported
@@ -147,7 +156,10 @@ async def main(names: tuple[str, ...]) -> int:
             print(f"  {name}: {n} features")
     catalog_path.write_text(json.dumps(catalog, separators=(",", ":")))
     record_layer_times(refreshed)
-    if ok and "flights" in names:  # only claim "live" when the live layers refreshed
+    fast = [n for n in names if n in FAST]
+    # Only claim "live" when most of the live layers refreshed: one source
+    # working while the rest fail must not hide an outage from the alarm.
+    if fast and 2 * len(set(refreshed) & set(fast)) >= len(fast):
         meta_path = OUT / "meta.json"
         meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
         meta["live_at"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
@@ -203,17 +215,31 @@ if __name__ == "__main__":
         "--adopt", help="mark already-present layer files available (comma-separated; CI artifacts)"
     )
     ap.add_argument("--from", dest="src", type=Path, help="--adopt: take the files from this dir")
+    ap.add_argument(
+        "--carry-in", type=Path, help="CI: take newer layers/times/counts from this cached dir"
+    )
+    ap.add_argument(
+        "--carry-out", type=Path, help="CI: save layers/times/counts/meta to this cached dir"
+    )
     args = ap.parse_args()
     if args.adopt:
         raise SystemExit(adopt(args.adopt, args.src))
+    if args.carry_in:
+        taken = carry_in(OUT, args.carry_in)
+        print(f"carried in {len(taken)} newer layers: {', '.join(taken) or '-'}")
+        raise SystemExit(0)
+    if args.carry_out:
+        saved = carry_out(OUT, args.carry_out, FAST)
+        print(f"carried out {len(saved)} layer states ({len(FAST)} fast layer files)")
+        raise SystemExit(0)
     chosen = (
         tuple(args.only.split(","))
         if args.only
         else KEYED  # CI: only in the isolated job that holds the 511 / OHGO keys
         if args.keyed
-        else WEEKLY + FAST  # the weekly run deploys too
+        else WEEKLY  # CI refreshes FAST in its own step on every run
         if args.weekly
-        else DAILY + FAST  # the daily run deploys too: keep live layers fresh
+        else DAILY
         if args.daily
         else FAST + (HOURLY if args.hourly else ())
     )

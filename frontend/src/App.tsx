@@ -115,11 +115,23 @@ export default function App() {
   const [bakedAt, setBakedAt] = useState<string | null>(null);
   const [liveAt, setLiveAt] = useState<string | null>(null);
 
+  // Re-read every 5 minutes, so a page left open picks up newer deploys (and
+  // the sidebar's "updated … ago" / out-of-date note stays honest).
   useEffect(() => {
-    api.meta().then((m) => {
-      setBakedAt(m.baked_at ?? null);
-      setLiveAt(m.live_at ?? null);
-    });
+    let alive = true;
+    const load = () =>
+      void api.meta().then((m) => {
+        if (!alive) return;
+        // A failed read ({}) keeps what's shown rather than blanking it.
+        if (m.baked_at) setBakedAt(m.baked_at);
+        if (m.live_at) setLiveAt(m.live_at);
+      });
+    load();
+    const id = window.setInterval(load, 5 * 60_000);
+    return () => {
+      alive = false;
+      window.clearInterval(id);
+    };
   }, []);
 
   // Keep the URL hash in sync so the current view is shareable.

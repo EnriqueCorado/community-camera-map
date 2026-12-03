@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { api, type LayerIndexEntry, type LayerInfo } from "../api/client";
 import { ago } from "../freshness";
 import type { LayerState } from "./MapView";
@@ -11,6 +11,7 @@ import {
 } from "../colors";
 import { downloadLayer } from "../download";
 import { LIVE_SOURCES } from "../live-sources";
+import { directLoadedAt, directVersion, subscribeDirect } from "../direct-layers";
 import { covers, stateName, statesAt, stateViews } from "../view-logic";
 
 const STATE_VIEWS = stateViews();
@@ -18,6 +19,7 @@ import { OSM_MIN_ZOOM } from "../osm-sources";
 import { NearMe, type NearPoint } from "./NearMe";
 import { DisplaySettings } from "./DisplaySettings";
 import { HistoryPicker } from "./HistoryPicker";
+import { LiveStamp } from "./LiveStamp";
 import { PRESETS, activePreset, applyPreset } from "../presets";
 import { HISTORY_LAYERS } from "../history";
 import { useI18n, layerTitle, type Key } from "../i18n";
@@ -275,6 +277,8 @@ export function Sidebar({
     ro.observe(head);
     return () => ro.disconnect();
   }, []);
+  // Re-render when a direct layer's load lands (or falls back to its snapshot).
+  useSyncExternalStore(subscribeDirect, directVersion);
   // When each server-fetched layer was last refreshed (re-read every 5 min).
   const [times, setTimes] = useState<Record<string, number>>({});
   useEffect(() => {
@@ -301,6 +305,9 @@ export function Sidebar({
     }
     if (LIVE_SOURCES[l.name] || (l.name === "flights" && (!api.static || api.flightsRelay))) return t("live");
     if (fromSource(l)) return null;
+    // Read from its source when switched on (direct-layers.ts): that load's age.
+    const direct = api.static ? directLoadedAt(l.name) : undefined;
+    if (direct) return t("updatedAgo", { when: ago(direct, locale) });
     const at = times[l.same_data_as ?? l.name];
     return at ? t("updatedAgo", { when: ago(at, locale) }) : null;
   };
@@ -567,15 +574,7 @@ export function Sidebar({
           <button type="button" className="linkbtn" onClick={onAbout}>
             {t("about")}
           </button>
-          <span className="sidebar__asof">
-            {bakedAt && liveAt
-              ? t("liveAsOf", {
-                  time: new Date(liveAt).toLocaleString(locale, { dateStyle: "short", timeStyle: "short" }),
-                })
-              : bakedAt
-              ? t("dataAsOf", { date: new Date(bakedAt).toLocaleDateString(locale) })
-              : t("dataLive")}
-          </span>
+          <LiveStamp bakedAt={bakedAt} liveAt={liveAt} />
         </div>
       </div>
       {/* Outside the sticky header, so the header stays short. */}

@@ -1,22 +1,36 @@
 # Builds the static site (pre-baked data in frontend/public/data, no backend)
-# and publishes it to GitHub Pages on every push to main — and every 15 minutes,
-# refreshing the live, keyless layers (flights, fires, quakes, …) first so the
-# public site stays current without a server. Hourly runs also refresh the
-# heavier layers (haze index, webcam lists). Nothing is committed back.
-# Actions are pinned to commit SHAs (tag noted alongside) for supply-chain safety.
+# and publishes it to GitHub Pages on every push to main and on a schedule,
+# refreshing the live, keyless layers (flights, fires, quakes, …) first on
+# EVERY run so the public site stays current without a server. Nothing is
+# committed back. Actions are pinned to commit SHAs (tag noted alongside).
+#
+# GitHub fires only a fraction of scheduled runs (about 8 a day for a
+# 15-minute cron, measured over 4 weeks), often late. So no job asks which cron
+# fired: the `plan` job decides from DATA AGE which slower tiers are due
+# (hourly haze/webcams/camera list, daily OpenStreetMap places, weekly service
+# lists, the daily history snapshot; scripts/freshness.py), and everything a
+# refresh produces (layer files, their times and counts, meta.json) is carried
+# between runs in the `live-state` cache, so a run that can't refresh something
+# never deploys older data than the last deploy (the build checks that too).
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "*/15 * * * *" # fast live layers (flights, fires, quakes, …)
-    - cron: "7 * * * *" # hourly: + haze index and webcam lists (its own cron, so a
-    #                       delayed fast run can never skip it)
-    - cron: "37 11 * * *" # daily: OpenStreetMap places (Overpass servers rate-limit)
+    # Triggers only: what each run refreshes is decided by data age (plan job).
+    # Off the top of the hour, where GitHub's scheduler drops the most runs.
+    - cron: "4,19,34,49 * * * *" # fast live layers (flights, fires, quakes, …)
+    - cron: "7 * * * *" # hourly tier (also forced by this cron, even when late)
+    - cron: "37 11 * * *" # daily tier: OpenStreetMap places (Overpass rate-limits)
     - cron: "12 20 * * *" # daily history snapshot (around midday Pacific)
-    - cron: "41 9 * * 1" # weekly (Mondays): nationwide service lists (DOJ, ICE, HHS, DOL)
+    - cron: "41 9 * * 1" # weekly tier (Mondays): nationwide service lists
   workflow_dispatch:
+    inputs:
+      allow_older_data:
+        description: "Deploy even if this run's live data is older than the site's (every live source down and the cache lost)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -27,10 +41,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Which refresh tiers are due, from the age of the last run of each (kept in
+  # the live-state cache). No dependencies, no keys: the runner's python3 and
+  # one stdlib script.
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      hourly: ${{ steps.plan.outputs.hourly }}
+      cameras: ${{ steps.plan.outputs.cameras }}
+      daily: ${{ steps.plan.outputs.daily }}
+      weekly: ${{ steps.plan.outputs.weekly }}
+      history: ${{ steps.plan.outputs.history }}
+      now: ${{ steps.plan.outputs.now }} # when it decided: the build marks tiers with it
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: backend/scripts/freshness.py
+          sparse-checkout-cone-mode: false
+      # Same path as the build job's restore (the path list is part of the key version).
+      - name: Restore live state
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: live-state
+          key: live-state-v1-${{ github.run_id }}
+          restore-keys: live-state-v1-
+      - name: Decide which tiers are due
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          SCHEDULE: ${{ github.event.schedule }}
+        run: python3 backend/scripts/freshness.py plan --state live-state --event "$EVENT" --schedule "$SCHEDULE"
+
   # Isolated job: the only place the Windy key exists. Fresh runner, no
   # third-party image decoding; it hands back nothing but the GeoJSON file.
   windy:
-    if: github.event_name != 'schedule' || github.event.schedule == '7 * * * *'
+    needs: plan
+    if: needs.plan.outputs.hourly == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,10 +108,12 @@ jobs:
   # backend/app/cameras/static_split.py) and the road GeoJSON. bake.py's
   # check_camera_list guards (Caltrans present, no big shrink, no key in any URL)
   # run before the camera list is written.
-  # Hourly at most: Iteris allows 10 calls / 60 s per key and we make three per
-  # state per run. A missing or not-yet-approved key just skips that state.
+  # Hourly at most (plan job: 55 minutes after the last run, or a push / manual
+  # run / the hourly cron): Iteris allows 10 calls / 60 s per key and we make
+  # three per state per run. A missing or not-yet-approved key just skips that state.
   cameras:
-    if: github.event_name != 'schedule' || github.event.schedule == '7 * * * *'
+    needs: plan
+    if: needs.plan.outputs.cameras == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -130,8 +179,10 @@ jobs:
   # to the repo never runs project code or dependencies:
   #  - history: read-only; fetches the layers, hands back plain GeoJSON files
   #  - history-push: commits those files to the `history` data branch
+  # Once per UTC day from 20:00 (plan job), or on a manual run.
   history:
-    if: github.event.schedule == '12 20 * * *' || github.event_name == 'workflow_dispatch'
+    needs: plan
+    if: needs.plan.outputs.history == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -184,9 +235,10 @@ jobs:
           git push -q origin HEAD:history
 
   build:
-    needs: [windy, cameras, history-push]
-    # Run even when the windy/history jobs are skipped (most runs) or fail.
-    if: ${{ !cancelled() && needs.windy.result != 'failure' }}
+    needs: [plan, windy, cameras, history, history-push]
+    # Run even when the windy/cameras/history jobs are skipped (most runs) or
+    # fail: their data is optional, and the live layers must still deploy.
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -246,8 +298,8 @@ jobs:
           path: camera-cache
           key: cameras-v2-${{ github.run_id }}
           restore-keys: cameras-v2-
-      # This run's camera list, when the cameras job made one (hourly / push);
-      # otherwise the cached hourly copy (or the committed folder) is used.
+      # This run's camera list, when the cameras job made one (plan: hourly);
+      # otherwise the cached copy (or the committed folder) is used.
       - name: Fetch camera list
         id: cameras-dl
         if: needs.cameras.result == 'success'
@@ -279,9 +331,9 @@ jobs:
         with:
           path: camera-cache
           key: cameras-v2-${{ github.run_id }}
-      # Road-operations layers come from the keyed cameras job (hourly / push);
-      # their own cache carries them into the 15-minute runs. Without either,
-      # the committed copies are used.
+      # Road-operations layers come from the keyed cameras job (plan: hourly);
+      # their own cache carries them into the other runs. Without either, the
+      # committed copies are used.
       - name: Restore road-operations layers
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -359,22 +411,51 @@ jobs:
           path: frontend/public/data/layers/*-free-school-meals.geojson
           key: school-meals-weekly-v1-${{ github.run_id }}
           restore-keys: school-meals-weekly-v1-
-      - name: Refresh live layers (fast)
-        if: github.event_name == 'schedule' && github.event.schedule == '*/15 * * * *'
+      # Everything the last runs refreshed that the caches above don't hold
+      # (the fast layer files), plus every layer's time and count and
+      # meta.json, wherever the cached copy is newer than the committed one.
+      # Its own cache: adding these paths to "Restore hourly/daily layers"
+      # would change that cache's key version and drop every saved hourly
+      # layer once; a separate folder costs nothing and is read by the plan
+      # job too. Bump v1 -> v2 only to discard it deliberately.
+      - name: Restore live state
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: live-state
+          key: live-state-v1-${{ github.run_id }}
+          restore-keys: live-state-v1-
+      - name: Carry in newer data from earlier runs
+        id: carry-in
         working-directory: backend
-        run: uv run --locked python scripts/refresh_live.py
-      - name: Refresh live layers (hourly, and on every push / manual run)
-        if: github.event_name != 'schedule' || github.event.schedule == '7 * * * *'
+        run: uv run --locked python scripts/refresh_live.py --carry-in ../live-state
+      # Every run, whatever triggered it: cheap, and the reason the site is live.
+      # Tier records are attempts (marked before running), so a failing source
+      # can't make every run retry a long refresh.
+      - name: Refresh live layers (fast; + hourly when due)
         working-directory: backend
-        run: uv run --locked python scripts/refresh_live.py --hourly
+        env:
+          HOURLY: ${{ needs.plan.outputs.hourly }}
+          PLAN_NOW: ${{ needs.plan.outputs.now }}
+        run: |
+          if [ "$HOURLY" = true ]; then
+            python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" hourly
+            uv run --locked python scripts/refresh_live.py --hourly
+          else
+            uv run --locked python scripts/refresh_live.py
+          fi
       - name: Refresh nationwide service lists (weekly; keeps the last good file on failure)
-        if: github.event.schedule == '41 9 * * 1'
+        id: weekly
+        if: needs.plan.outputs.weekly == 'true'
         working-directory: backend
         timeout-minutes: 20
         continue-on-error: true # a slow federal server must not block the deploy
-        run: uv run --locked python scripts/refresh_live.py --weekly
+        env:
+          PLAN_NOW: ${{ needs.plan.outputs.now }}
+        run: |
+          python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" weekly
+          uv run --locked python scripts/refresh_live.py --weekly
       - name: Save weekly service lists
-        if: github.event.schedule == '41 9 * * 1'
+        if: steps.weekly.outcome != 'skipped'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -404,15 +485,19 @@ jobs:
             frontend/public/data/layers/hospital-ratings.geojson
           key: services-weekly-v1-${{ github.run_id }}
       - name: Save weekly school meals lists
-        if: github.event.schedule == '41 9 * * 1'
+        if: steps.weekly.outcome != 'skipped'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: frontend/public/data/layers/*-free-school-meals.geojson
           key: school-meals-weekly-v1-${{ github.run_id }}
       - name: Refresh OpenStreetMap places (daily, and on manual runs)
-        if: github.event.schedule == '37 11 * * *' || github.event_name == 'workflow_dispatch'
+        if: needs.plan.outputs.daily == 'true'
         working-directory: backend
-        run: uv run --locked python scripts/refresh_live.py --daily
+        env:
+          PLAN_NOW: ${{ needs.plan.outputs.now }}
+        run: |
+          python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" daily
+          uv run --locked python scripts/refresh_live.py --daily
       # Nationwide plate readers (OpenStreetMap via DeFlock), cut into tiles.
       # No cached copy yet: start from the seed on the alpr-data branch.
       - name: Fetch plate-reader seed
@@ -428,13 +513,14 @@ jobs:
         run: rsync -a --exclude .git --exclude README.md alpr-seed/ frontend/public/data/alpr/
       # Daily refresh: DeFlock if it lets us in, else Overpass, oldest cells first.
       - name: Refresh nationwide plate-reader tiles
-        if: github.event.schedule == '37 11 * * *' || github.event_name == 'workflow_dispatch'
+        if: needs.plan.outputs.daily == 'true'
         working-directory: backend
         timeout-minutes: 25 # Overpass fallback: ~134 cells, 18-minute budget
         continue-on-error: true # the California file stays as the fallback
         run: uv run --locked python scripts/build_alpr_usa.py
+      # Only when its files changed (the restore above keeps it from expiring).
       - name: Save hourly/daily layers
-        if: github.event_name != 'schedule' || github.event.schedule != '*/15 * * * *'
+        if: needs.plan.outputs.hourly == 'true' || needs.plan.outputs.daily == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
@@ -482,6 +568,43 @@ jobs:
         if: needs.windy.result == 'success'
         working-directory: backend
         run: uv run --locked python scripts/refresh_live.py --adopt windy-webcams
+      # Attempts count (a failing job must not rerun on every trigger), so
+      # this records them even when an earlier build step failed.
+      - name: Record the camera and history runs
+        if: ${{ !cancelled() }}
+        env:
+          CAMERAS: ${{ needs.cameras.result }}
+          HISTORY: ${{ needs.history.result }}
+          PLAN_NOW: ${{ needs.plan.outputs.now }}
+        run: |
+          case "$CAMERAS" in success|failure) python3 backend/scripts/freshness.py mark --state live-state --at "$PLAN_NOW" cameras;; esac
+          case "$HISTORY" in success|failure) python3 backend/scripts/freshness.py mark --state live-state --at "$PLAN_NOW" history;; esac
+      # Never after a failed carry-in: that would replace the cache with the
+      # committed (older) state.
+      - name: Carry out this run's data
+        id: carry-out
+        if: ${{ !cancelled() && steps.carry-in.outcome == 'success' }}
+        working-directory: backend
+        run: uv run --locked python scripts/refresh_live.py --carry-out ../live-state
+      # run_attempt too: a re-run must not lose its state to an existing key.
+      - name: Save live state
+        if: ${{ !cancelled() && steps.carry-out.outcome == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: live-state
+          key: live-state-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      # Guard: never deploy live data older than what the site shows now (the
+      # bug this replaced: runs shipping October's committed copies). Stale
+      # but not older still deploys; the freshness-alarm job opens an issue.
+      - name: Check data freshness
+        env:
+          ALLOW_OLDER: ${{ inputs.allow_older_data && '--allow-older' || '' }}
+        run: |
+          # The project site's own address (schedule payloads carry no repository object).
+          deployed="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data/meta.json"
+          # shellcheck disable=SC2086 # ALLOW_OLDER is empty or one flag
+          python3 backend/scripts/freshness.py check --meta frontend/public/data/meta.json \
+            --deployed "$deployed?t=$(date +%s)" --max-hours 3 $ALLOW_OLDER
       # Saved days for the History slider (read-only checkout of the data branch).
       - name: Fetch history snapshots
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -534,3 +657,64 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Keeps ONE issue open while the DEPLOYED site's live data is over 3 hours
+  # old, and closes it once fresh again. It reads the live site's meta.json
+  # itself, so it also fires when the build failed (e.g. the guard above
+  # refused a rollback) and the site kept aging. Separate job: the only one
+  # that can write issues, and it runs no project code. (If GitHub stops
+  # running the workflow altogether, nothing here runs: the site's own
+  # "may be out of date" note covers visitors then.)
+  freshness-alarm:
+    needs: [build, deploy]
+    if: ${{ !cancelled() && needs.build.result != 'skipped' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Open or close the "live data is out of date" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          DEPLOY: ${{ needs.deploy.result }}
+        run: |
+          site="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          # A just-finished deploy can take a minute to be served: look again
+          # (up to 3 times) before calling the site stale.
+          for try in 1 2 3; do
+            raw="$(curl -fsS --max-time 20 "$site/data/meta.json?t=$(date +%s)" | jq -r '.live_at // empty')" || raw=""
+            # Only a parseable time is used (and printed in its normalized form).
+            if [ -z "$raw" ] || ! ts="$(date -u -d "$raw" +%s 2>/dev/null)"; then
+              echo "::warning::could not read the deployed live_at; leaving the issue as it is"
+              exit 0
+            fi
+            age_min=$(( ($(date +%s) - ts) / 60 ))
+            if [ "$age_min" -le 180 ] || [ "$DEPLOY" != success ] || [ "$try" = 3 ]; then break; fi
+            sleep 45
+          done
+          live_at="$(date -u -d "@$ts" +%Y-%m-%dT%H:%M:%SZ)"
+          echo "deployed live_at $live_at ($age_min minutes old)"
+          title="Live data is out of date"
+          # Only the bot's own issue (anyone can open issues).
+          existing="$(gh issue list --state open --app github-actions --search "\"$title\" in:title" \
+            --json number,title --jq "map(select(.title == \"$title\")) | .[0].number // empty")"
+          if [ "$age_min" -le 180 ]; then
+            if [ -n "$existing" ]; then
+              gh issue close "$existing" --comment "Fresh again: live layers updated $live_at ($RUN_URL)"
+            fi
+            exit 0
+          fi
+          if [ -z "$existing" ]; then
+            printf '%s\n' \
+              "The live site's live layers were last refreshed at $live_at ($(( age_min / 60 )) hours ago)." \
+              "" \
+              "Most fast refreshes in the Pages workflow have failed (or its runs have, or the deploy guard" \
+              "refused to roll the site back) for over 3 hours, so the site shows its amber" \
+              "\"data may be out of date\" note. Latest run: $RUN_URL" \
+              "" \
+              "This issue closes itself after the next fresh deploy." > body.md
+            gh issue create --title "$title" --body-file body.md
+          fi
+          echo "::error::the live site's live layers are $age_min minutes old (last refreshed $live_at)"
+          exit 1

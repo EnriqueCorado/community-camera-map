@@ -598,8 +598,8 @@ export function MapView({
           .catch(() => overlaysLoadedRef.current.delete(info.name));
       } else if (on && !loaded && info.available) {
         overlaysLoadedRef.current.add(info.name);
-        fetch(api.layerUrl(info.same_data_as ?? info.name))
-          .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        api
+          .layerData(info.same_data_as ?? info.name) // live from the source for direct layers
           .then((data: GeoJSON.FeatureCollection) => {
             if (!mapRef.current || historyShownRef.current.has(info.name)) return; // a past day took over
             const s = map.getSource(`ov-${info.name}`) as GeoJSONSource | undefined;

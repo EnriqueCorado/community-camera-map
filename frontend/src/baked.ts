@@ -2,12 +2,16 @@
 // nationwide layers use it at home and when zoomed out, and the
 // "What's near an address?" report reads home-county lists from it.
 import { api } from "./api/client";
+import { isDirect } from "./direct-layers";
 
 type FC = GeoJSON.FeatureCollection;
 
 // One baked-file fetch per file (the census layers all share census.geojson).
 const homeFiles = new Map<string, Promise<FC>>();
 export function home(file: string): Promise<FC> {
+  // Direct layers (direct-layers.ts) come live from their source, re-read on
+  // the view's refresh; the snapshot is only their fallback.
+  if (api.static && isDirect(file)) return api.layerData(file);
   let p = homeFiles.get(file);
   if (!p) {
     p = fetch(api.layerUrl(file))
