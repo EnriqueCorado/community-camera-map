@@ -10,6 +10,12 @@
 //  - by MCW_RECHECK: the states' lawsuit (Massachusetts v. Oz, D. Mass.) could
 //    change CMS's "medically frail" definition; DHCS promised more county
 //    letters; confirm when current members are first checked (DHCS says March 2027).
+//    Checked 2026-12-02: on Oct. 29, 2026 the court vacated the IFR's
+//    "significantly impairs" frailty limit (CMS has signaled an appeal). Still
+//    pending at CMS: California's "hold harmless" plan (no denials or
+//    disenrollments for the work rule alone through June 30, 2027; CHHS, Nov. 19,
+//    2026) and the multistate good-faith request to delay to July 1, 2027. Add
+//    them to the facts once CMS decides.
 //  - by MCW_IMMIGRANT_RECHECK: the premium amount for state-funded Medi-Cal
 //    (set in the 2027-28 May Revision) and the July 1, 2027 changes.
 import type { Contact, Fact } from "./facts";
@@ -114,9 +120,9 @@ export const MCW_FACTS = {
     },
     {
       id: "frail",
-      cite: "SSA §1902(xx)(9)(A)(ii)(V); 42 CFR 435.554(c)(5)",
-      en: "People who are “medically frail” are exempt: blind or disabled, or with a substance use disorder, a disabling mental illness, or a serious or complex medical condition. Under CMS’s rule the condition must also make it much harder to meet the rule. 26 states, California among them, are suing over that limit. Having a disability doesn’t require getting disability benefits.",
-      es: "Las personas “médicamente frágiles” están exentas: ciegas o con discapacidad, o con un trastorno por uso de sustancias, una enfermedad mental incapacitante, o una condición médica grave o compleja. Según la regla de CMS, la condición también debe hacer mucho más difícil cumplir la regla. 26 estados, entre ellos California, demandaron por ese límite. Tener una discapacidad no requiere recibir beneficios por discapacidad.",
+      cite: "SSA §1902(xx)(9)(A)(ii)(V); 42 CFR 435.554(c)(5); Massachusetts v. Oz, D. Mass. No. 1:26-cv-12962, orders of Oct. 29, 2026",
+      en: "People who are “medically frail” are exempt: blind or disabled, or with a substance use disorder, a disabling mental illness, or a serious or complex medical condition. CMS’s rule also said the condition must make it much harder to meet the rule, but on October 29, 2026, in a case brought by California and other states, a federal court struck down that limit. The federal government may appeal. Having a disability doesn’t require getting disability benefits.",
+      es: "Las personas “médicamente frágiles” están exentas: ciegas o con discapacidad, o con un trastorno por uso de sustancias, una enfermedad mental incapacitante, o una condición médica grave o compleja. La regla de CMS también decía que la condición debe hacer mucho más difícil cumplir la regla, pero el 29 de octubre de 2026, en un caso presentado por California y otros estados, una corte federal anuló ese límite. El gobierno federal podría apelar. Tener una discapacidad no requiere recibir beneficios por discapacidad.",
     },
     {
       id: "hardship",
@@ -212,8 +218,8 @@ export const MCW_FACTS = {
 
   /** Said plainly in the tool: the rules are new and still being settled. */
   caveat: {
-    en: "These rules are new. A lawsuit by 26 states, and more guidance from the state, may still change details before or after they start. Your county makes the final decision.",
-    es: "Estas reglas son nuevas. Una demanda de 26 estados y nuevas instrucciones del estado todavía pueden cambiar detalles antes o después de que empiecen. Su condado toma la decisión final.",
+    en: "These rules are new. Court rulings and more guidance from the state may still change details before or after they start. Your county makes the final decision.",
+    es: "Estas reglas son nuevas. Los fallos de las cortes y nuevas instrucciones del estado todavía pueden cambiar detalles antes o después de que empiecen. Su condado toma la decisión final.",
   } satisfies Bilingual,
 };
 
