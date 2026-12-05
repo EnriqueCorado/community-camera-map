@@ -10,10 +10,10 @@ const WCAG = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const LIVE = "https://enriquecorado.github.io/community-camera-map/";
 
 const TOOL_PAGES = {
-  en: ["hospital-bills", "benefits", "medi-cal-work-rules", "rent-increase", "eviction-notice", "repairs", "security-deposit", "mobile-home-space-rent", "unpaid-wages", "heat-at-work", "know-your-rights", "citizenship-test", "legal-aid", "family-plan", "daca-renewal", "free-tax-help", "utility-bills", "immigration-court", "free-clinics"],
-  es: ["cuentas-de-hospital", "beneficios", "reglas-de-trabajo-medi-cal", "aumento-de-renta", "aviso-de-desalojo", "reparaciones", "deposito", "renta-de-espacio-casa-movil", "salarios-no-pagados", "calor-en-el-trabajo", "conozca-sus-derechos", "examen-de-ciudadania", "ayuda-legal", "plan-familiar", "renovar-daca", "impuestos-gratis", "facturas-de-luz-y-gas", "corte-de-inmigracion", "clinicas-gratis"],
+  en: ["hospital-bills", "benefits", "medi-cal-work-rules", "rent-increase", "eviction-notice", "repairs", "security-deposit", "mobile-home-space-rent", "unpaid-wages", "heat-at-work", "know-your-rights", "citizenship-test", "legal-aid", "family-plan", "daca-renewal", "free-tax-help", "utility-bills", "immigration-court", "free-clinics", "smoke-at-work", "hurt-at-work", "evacuation-plan"],
+  es: ["cuentas-de-hospital", "beneficios", "reglas-de-trabajo-medi-cal", "aumento-de-renta", "aviso-de-desalojo", "reparaciones", "deposito", "renta-de-espacio-casa-movil", "salarios-no-pagados", "calor-en-el-trabajo", "conozca-sus-derechos", "examen-de-ciudadania", "ayuda-legal", "plan-familiar", "renovar-daca", "impuestos-gratis", "facturas-de-luz-y-gas", "corte-de-inmigracion", "clinicas-gratis", "humo-en-el-trabajo", "lesion-en-el-trabajo", "plan-de-evacuacion"],
 };
-const FLYERS = ["general", "hospital-bills", "medi-cal", "citizenship", "renters", "workers", "cards", "taxes", "utilities", "clinics"];
+const FLYERS = ["general", "hospital-bills", "medi-cal", "citizenship", "renters", "workers", "cards", "taxes", "utilities", "clinics", "smoke", "injury", "evacuate"];
 const ALL = [
   "help/",
   "ayuda/",
@@ -112,6 +112,7 @@ test("no broken links between the pages", async ({ page, request }) => {
 });
 
 test("pages make no requests beyond the page itself, and the browser enforces it", async ({ page }) => {
+  test.setTimeout(3 * 60_000); // every page waits for network idle: ~1 s each
   // A build with the usage counter: answer for it here (tests aren't visitors).
   await page.route("**/api/count", (route) =>
     route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": new URL(route.request().headers().origin ?? "http://x").origin } }),
@@ -176,6 +177,7 @@ test("“Open the free tool” lands on the right tool, in the page's language",
 });
 
 test("WCAG 2.2 AA in light and dark, and no sideways scrolling on a phone", async ({ page }) => {
+  test.setTimeout(3 * 60_000); // axe on every page, twice
   for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     for (const path of ["help/", "ayuda/", "help/hospital-bills/", "ayuda/ayuda-legal/", "help/benefits/", "help/flyers/", "help/flyers/general/"]) {
@@ -216,6 +218,9 @@ test("flyer QR codes decode to the live pages, and each flyer prints on one lett
     taxes: [`${LIVE}help/free-tax-help/`, `${LIVE}ayuda/impuestos-gratis/`],
     utilities: [`${LIVE}help/utility-bills/`, `${LIVE}ayuda/facturas-de-luz-y-gas/`],
     clinics: [`${LIVE}help/free-clinics/`, `${LIVE}ayuda/clinicas-gratis/`],
+    smoke: [`${LIVE}help/smoke-at-work/`, `${LIVE}ayuda/humo-en-el-trabajo/`],
+    injury: [`${LIVE}help/hurt-at-work/`, `${LIVE}ayuda/lesion-en-el-trabajo/`],
+    evacuate: [`${LIVE}help/evacuation-plan/`, `${LIVE}ayuda/plan-de-evacuacion/`],
   };
   for (const [id, urls] of Object.entries(expected)) {
     await page.goto(`help/flyers/${id}/`);

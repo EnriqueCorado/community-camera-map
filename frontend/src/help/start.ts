@@ -31,6 +31,9 @@ export const PAGES = {
   utilities: { target: { tab: "benefits", view: "utilities" }, slug: { en: "utility-bills", es: "facturas-de-luz-y-gas" } },
   court: { target: { tab: "immigration", view: "court" }, slug: { en: "immigration-court", es: "corte-de-inmigracion" } },
   legal: { target: { tab: "legal" }, slug: { en: "legal-aid", es: "ayuda-legal" } },
+  smoke: { target: { tab: "work", view: "smoke" }, slug: { en: "smoke-at-work", es: "humo-en-el-trabajo" } },
+  injury: { target: { tab: "work", view: "injury" }, slug: { en: "hurt-at-work", es: "lesion-en-el-trabajo" } },
+  evacuate: { target: { tab: "medical", view: "evacuate" }, slug: { en: "evacuation-plan", es: "plan-de-evacuacion" } },
 } as const satisfies Record<string, { target: HelpTarget; slug: Bilingual }>;
 
 export type PageId = keyof typeof PAGES;
@@ -70,6 +73,9 @@ export const START_CHOICES: readonly { page: PageId; label: Bilingual }[] = [
   { page: "utilities", label: { en: "I can’t pay my gas or electric bill / I got a shutoff notice", es: "No puedo pagar la luz o el gas / recibí un aviso de corte" } },
   { page: "court", label: { en: "I have an immigration court date (or I moved)", es: "Tengo una cita en la corte de inmigración (o me mudé)" } },
   { page: "legal", label: { en: "I need a free or low-cost lawyer", es: "Necesito un abogado gratis o de bajo costo" } },
+  { page: "smoke", label: { en: "There’s wildfire smoke where I work", es: "Hay humo de incendios donde trabajo" } },
+  { page: "injury", label: { en: "I got hurt or sick because of my job", es: "Me lastimé o me enfermé por mi trabajo" } },
+  { page: "evacuate", label: { en: "I want to be ready if we have to evacuate", es: "Quiero estar listo por si tenemos que evacuar" } },
 ];
 
 /** Short links, easy to say out loud or write on a whiteboard: /h/<slug>/
@@ -116,6 +122,12 @@ export const SHORT_LINKS: readonly { slug: string; page: PageId | "home"; lang: 
   { slug: "corte", page: "court", lang: "es" },
   { slug: "lawyer", page: "legal", lang: "en" },
   { slug: "abogado", page: "legal", lang: "es" },
+  { slug: "smoke", page: "smoke", lang: "en" },
+  { slug: "humo", page: "smoke", lang: "es" },
+  { slug: "hurt", page: "injury", lang: "en" },
+  { slug: "lesion", page: "injury", lang: "es" },
+  { slug: "evacuate", page: "evacuate", lang: "en" },
+  { slug: "evacuar", page: "evacuate", lang: "es" },
 ];
 
 export const SHORT_DIR = "h";

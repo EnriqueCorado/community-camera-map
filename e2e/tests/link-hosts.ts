@@ -14,6 +14,7 @@ export const BOT_BLOCKING_HOSTS = [
   "dmc-modesto.com",
   "emanuelmedicalcenter.org",
   "leginfo.legislature.ca.gov",
+  "oes.stancounty.gov", // Akamai bot wall; opened in a browser 2026-12-04
   "plannedparenthood.org",
   "tas.turlock.k12.ca.us",
 ];

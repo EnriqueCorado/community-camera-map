@@ -1,0 +1,6 @@
+/* Smoke at work: the air-quality line. Theme tokens only. */
+.help .smoke__aqi {
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 8px 0 4px;
+}
