@@ -4,6 +4,10 @@
 # minimum wage, benefit limits, court holidays…) comes due in the next 45 days
 # (frontend/src/help/upkeep.ts). On failure a separate job, which holds the
 # only token that can write, opens or updates an issue.
+# Sites known to block automated requests (e2e/tests/link-hosts.ts,
+# BOT_BLOCKING_HOSTS) are retried as a browser and otherwise listed "verify by
+# hand" in the log without failing the run; a 404/410 or a dead domain fails
+# it on any site, and any error fails it on every other site.
 name: Help tools link check
 
 on:
@@ -75,7 +79,8 @@ jobs:
         run: |
           title="Help tools: broken links or outdated rent cap"
           # Keep only the test's own summary lines; never paste fetched pages.
-          summary="$(grep -E '^\s*(Broken links|[0-9]{3} https://|no answer https://|Blocked|oag\.ca\.gov)' links.log | tr -d '`' | head -100)"
+          # ("by hand:" lines are left out: those sites block bots, not people.)
+          summary="$(grep -E '^\s*(Broken links|[0-9]{3} https://|no answer https://|DNS https://|Verify by hand: [0-9]+|oag\.ca\.gov)' links.log | tr -d '`' | head -100)"
           body="$(printf 'The weekly Help tools check failed: %s\n\n~~~\n%s\n~~~\n' "$RUN_URL" "$summary")"
           # Only the bot's own issue with exactly this title (anyone can open issues).
           existing="$(gh issue list --state open --app github-actions --search "$title in:title" --json number,title \

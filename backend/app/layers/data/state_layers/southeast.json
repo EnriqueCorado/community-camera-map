@@ -2154,7 +2154,7 @@
   "view": {
    "url": "https://services.wvgis.wvu.edu/arcgis/rest/services/Hazards/floodTool_publicView/MapServer/3",
    "fields": {
-    "Label_FloodPlainType": "kind"
+    "Label_FloodPlain_Type": "kind"
    },
    "geometry": "polygon",
    "min_zoom": 14,
@@ -2163,7 +2163,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -81.6931,

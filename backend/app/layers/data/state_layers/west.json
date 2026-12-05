@@ -1939,48 +1939,6 @@
   }
  },
  {
-  "name": "ak-parcels",
-  "state": "AK",
-  "title": "Parcels (Alaska)",
-  "title_es": "Parcelas (lotes) (Alaska)",
-  "description": "Statewide compilation of local-government parcels assembled by Alaska DNR Division of Forestry & Fire Protection (non-authoritative; check the borough or city for official records); owner names are not shown.",
-  "description_es": "Recopilación estatal de parcelas de los gobiernos locales, reunida por la División de Silvicultura y Protección contra Incendios (Division of Forestry & Fire Protection) del DNR de Alaska (no oficial; consulte al municipio (borough) o a la ciudad para los registros oficiales); no se muestran los nombres de los propietarios.",
-  "group": "planning",
-  "category": "landuse",
-  "source": "Alaska DNR Division of Forestry & Fire Protection (compiled from Alaska local governments)",
-  "license": "Public; non-authoritative compilation, attribution to Alaska DNR DFFP and local governments",
-  "view": {
-   "url": "https://services1.arcgis.com/7HDiw78fcUiM2BWn/arcgis/rest/services/AK_Parcels/FeatureServer/0",
-   "fields": {
-    "parcel_id": "name",
-    "property_use": "kind",
-    "property_type": "property_type",
-    "total_value": "total_value",
-    "local_gov": "jurisdiction",
-    "datetime_processed": "updated"
-   },
-   "geometry": "polygon",
-   "min_zoom": 16,
-   "where": "1=1",
-   "max_features": 2000,
-   "simplify": true
-  },
-  "verified": {
-   "date": "2026-10-21",
-   "cors": true,
-   "bbox": [
-    -149.9,
-    61.21,
-    -149.88,
-    61.22
-   ],
-   "count": 1093,
-   "kb": 424.5,
-   "max_record_count": 2000,
-   "features_in_probe": 1093
-  }
- },
- {
   "name": "ak-state-forests",
   "state": "AK",
   "title": "State forests (Alaska)",

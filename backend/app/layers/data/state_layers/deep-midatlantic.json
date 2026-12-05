@@ -670,14 +670,14 @@
   "view": {
    "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/7",
    "fields": {
-    "FULL_NAME": "name",
-    "PWD_DISTRICT": "district"
+    "full_name": "name",
+    "pwd_district": "district"
    },
    "geometry": "line",
    "min_zoom": 15
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -71.09,
@@ -701,15 +701,15 @@
   "view": {
    "url": "https://gisportal.boston.gov/arcgis/rest/services/Infrastructure/OpenData/MapServer/10",
    "fields": {
-    "TRASHDAY": "name",
-    "RECOLLECT": "recycling_day",
-    "PWDDIST": "district"
+    "trashday": "name",
+    "recollect": "recycling_day",
+    "pwddist": "district"
    },
    "geometry": "polygon",
    "min_zoom": 10
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -71.19,
@@ -1187,80 +1187,6 @@
     42.33
    ],
    "features_in_probe": 229
-  }
- },
- {
-  "name": "nj-ballot-drop-boxes",
-  "state": "NJ",
-  "title": "Secure ballot drop boxes (New Jersey)",
-  "title_es": "Buzones seguros para boletas (Nueva Jersey)",
-  "description": "Official secure drop boxes where you can return a vote-by-mail ballot, with the dates each box is open and directions, from the state's election GIS.",
-  "description_es": "Buzones seguros oficiales donde usted puede devolver su boleta de voto por correo, con las fechas en que cada buzón está abierto e indicaciones para llegar, según el GIS electoral del estado.",
-  "group": "civic",
-  "category": "point",
-  "source": "New Jersey Division of Elections / NJ Office of GIS",
-  "view": {
-   "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Secure_Ballot_Drop_Box_Locations_of_New_Jersey/FeatureServer/0",
-   "fields": {
-    "location_name": "name",
-    "street_address": "address",
-    "city": "city",
-    "municipality": "municipality",
-    "county": "county",
-    "directions": "directions",
-    "start_date": "start",
-    "end_date": "end"
-   },
-   "geometry": "point",
-   "min_zoom": 8,
-   "refresh_s": 21600
-  },
-  "verified": {
-   "date": "2026-10-22",
-   "cors": true,
-   "bbox": [
-    -75.56,
-    38.93,
-    -73.89,
-    41.36
-   ],
-   "features_in_probe": 458
-  }
- },
- {
-  "name": "nj-early-voting-sites",
-  "state": "NJ",
-  "title": "Early in-person voting sites (New Jersey)",
-  "title_es": "Lugares de votación anticipada en persona (Nueva Jersey)",
-  "description": "Where you can vote early in person on a voting machine before Election Day; in New Jersey you can use any early voting site in your county.",
-  "description_es": "Dónde puede votar en persona de forma anticipada en una máquina de votación antes del Día de las Elecciones; en Nueva Jersey puede usar cualquier lugar de votación anticipada de su condado.",
-  "group": "civic",
-  "category": "point",
-  "source": "New Jersey Division of Elections / NJ Office of GIS",
-  "view": {
-   "url": "https://services2.arcgis.com/XVOqAjTOJ5P6ngMu/arcgis/rest/services/Early_Voting_Location_of_New_Jersey/FeatureServer/0",
-   "fields": {
-    "Location_Name": "name",
-    "Street_Address": "address",
-    "City": "city",
-    "Municipality": "municipality",
-    "County": "county",
-    "Directions": "directions"
-   },
-   "geometry": "point",
-   "min_zoom": 7,
-   "refresh_s": 21600
-  },
-  "verified": {
-   "date": "2026-10-22",
-   "cors": true,
-   "bbox": [
-    -75.56,
-    38.93,
-    -73.89,
-    41.36
-   ],
-   "features_in_probe": 171
   }
  },
  {
@@ -1993,7 +1919,7 @@
   "category": "boundary",
   "source": "Baltimore City Department of Planning (CHAP Districts)",
   "view": {
-   "url": "https://geodata.baltimorecity.gov/egis/rest/services/Planning/Boundaries/MapServer/10",
+   "url": "https://services1.arcgis.com/43Lm3JYE3nM91DAF/arcgis/rest/services/CHAP/FeatureServer/0",
    "fields": {
     "AREA_NAME": "name",
     "AREA_TYPE": "kind",
@@ -2005,7 +1931,7 @@
    "max_features": 1000
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -76.71,
@@ -2013,7 +1939,7 @@
     -76.53,
     39.37
    ],
-   "features_in_probe": 40
+   "features_in_probe": 38
   }
  },
  {
@@ -2506,15 +2432,14 @@
   "view": {
    "url": "https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Transportation_Snow_WebMercator/MapServer/19",
    "fields": {
-    "REGISTEREDNAME": "name",
-    "STREETTYPE": "street_type",
-    "QUADRANT": "quadrant"
+    "ROUTENAME": "name",
+    "HUNDREDBLOCK": "block"
    },
    "geometry": "line",
    "min_zoom": 14
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -77.05,
@@ -2522,7 +2447,7 @@
     -76.98,
     38.93
    ],
-   "features_in_probe": 842
+   "features_in_probe": 1301
   }
  },
  {

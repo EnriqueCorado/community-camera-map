@@ -1251,14 +1251,14 @@
     "EvacType": "kind",
     "StartDate": "start",
     "EndDate": "end",
-    "NotesPublic": "notes"
+    "Notes_Public": "notes"
    },
    "geometry": "polygon",
    "min_zoom": 9,
    "refresh_s": 300
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -121.2896,
@@ -1266,7 +1266,7 @@
     -117.1704,
     35.4028
    ],
-   "features_in_probe": 0
+   "features_in_probe": 1
   }
  },
  {
@@ -1762,14 +1762,13 @@
     "conststart": "start",
     "constfinish": "end",
     "communityg": "community",
-    "miles": "miles",
-    "currentpci": "pavement_score"
+    "miles": "miles"
    },
    "geometry": "line",
    "min_zoom": 14
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -117.0144,

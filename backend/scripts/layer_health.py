@@ -1,6 +1,6 @@
 """Weekly health report for the state layers: which ones stopped working or
-went stale, the way a site owner checks for broken links. Report only: it
-never changes, hides or removes a layer.
+went stale, the way a site owner checks for broken links. It never edits or
+removes a spec; it only lists the layers to hide from the public map for now.
 
     cd backend && uv run python scripts/layer_health.py --out ../health [--limit 50]
         [--previous last-week/layer-health.json]
@@ -22,6 +22,16 @@ and OUT/layer-health.md (the issue body: what needs attention, by status and
 state). With --previous (last run's JSON), a broken or empty layer needs
 attention only when it also failed last time, so one bad night at a county
 server doesn't open an issue; stale layers need attention right away.
+
+Self-healing: OUT/hidden-layers.json lists the layers to leave out of the
+public catalog (a JSON array of names; the workflow commits it to
+frontend/src/hidden-layers.json and the build's catalog split drops them). A
+layer is hidden when it is broken or empty now and was last run too (or is
+hidden already), and comes back the first run it passes. Stale layers are not
+hidden (a person decides), nor are servers that refused every connection
+(often a firewall against CI, not visitors). If a run would hide more than
+MAX_HIDDEN_SHARE of all layers, the run itself is suspect: no
+hidden-layers.json is written and the committed list stays as it was.
 """
 
 from __future__ import annotations
@@ -31,6 +41,7 @@ import asyncio
 import datetime as dt
 import json
 import re
+from collections.abc import Sequence
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -39,6 +50,14 @@ import httpx
 DATA = Path(__file__).resolve().parent.parent / "app" / "layers" / "data"
 ORIGIN = "https://enriquecorado.github.io"
 UA = "community-camera-map/layer-health (+https://github.com/EnriqueCorado/community-camera-map)"
+# Some agency firewalls (FDOT) refuse script user agents but serve browsers,
+# which is what the map's visitors use: a 401/403 is retried once as a browser.
+BROWSER_UA = (
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36"
+    " (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
+)
+HIDDEN = Path(__file__).resolve().parents[2] / "frontend" / "src" / "hidden-layers.json"
+MAX_HIDDEN_SHARE = 0.1  # hiding more than this means the run, not the layers, failed
 STALE_AFTER = dt.timedelta(days=3 * 365)
 STATUSES = ("broken", "empty", "stale", "ok")
 MAX_BODY = 60_000  # GitHub issue bodies stop at 65,536 characters
@@ -75,12 +94,20 @@ def stale_able(spec: dict) -> bool:
     )
 
 
+# Places that open only in season or in an emergency (cooling centers in
+# winter, warming centers in summer, relief centers between storms).
+_SEASONAL = re.compile(r"\b(cooling|warming|relief|heat|cold)\b.*\bcent(er|re)s?\b", re.I)
+
+
 def comes_and_goes(spec: dict) -> bool:
-    """Live feeds (closures, fires, outages...) are often empty on a quiet day."""
+    """Live feeds (closures, fires, outages...) are often empty on a quiet day,
+    and seasonal centers out of season."""
+    title = spec.get("title", "")
     return (
         spec.get("group") == "live"
         or spec.get("category") == "roadops"
-        or bool(_TIMELY.search(spec.get("title", "")))
+        or bool(_TIMELY.search(title))
+        or bool(_SEASONAL.search(title))
     )
 
 
@@ -156,6 +183,36 @@ def needs_attention(row: dict, previous: dict[str, str] | None) -> bool:
     return previous.get(row["name"]) in ("broken", "empty")
 
 
+def hidden_layers(
+    rows: list[dict], previous: dict[str, str] | None, hidden_now: set[str]
+) -> list[str] | None:
+    """Names to leave out of the public catalog: broken or empty now, and last
+    run too (or already hidden). Servers that refused every connection are
+    left alone (see unreachable_hosts). None when the run looks broken itself
+    (more than MAX_HIDDEN_SHARE of the layers), so the committed list stays."""
+    silent = unreachable_hosts(rows)
+    last = previous or {}
+    out = sorted(
+        r["name"]
+        for r in rows
+        if r["status"] in ("broken", "empty")
+        and _host(r["url"]) not in silent
+        and (r["name"] in hidden_now or last.get(r["name"]) in ("broken", "empty"))
+    )
+    if len(out) > MAX_HIDDEN_SHARE * len(rows):
+        return None
+    return out
+
+
+def load_hidden(path: Path = HIDDEN) -> set[str]:
+    """The committed hidden list (empty when missing or unreadable)."""
+    try:
+        names = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return set()
+    return {n for n in names if isinstance(n, str)} if isinstance(names, list) else set()
+
+
 def _clean(text: str, limit: int = 140) -> str:
     """Server-supplied text, safe inside a Markdown code span."""
     text = re.sub(r"\s+", " ", text.replace("`", "'")).strip()
@@ -180,11 +237,19 @@ def unreachable_hosts(rows: list[dict]) -> dict[str, int]:
 
 
 def summary(
-    rows: list[dict], *, checked: str, compared: bool = True, max_chars: int = MAX_BODY
+    rows: list[dict],
+    *,
+    checked: str,
+    compared: bool = True,
+    hidden: Sequence[str] | None = (),
+    partial: bool = False,
+    max_chars: int = MAX_BODY,
 ) -> str:
     """The Markdown report: counts, then every layer needing attention, by
     status and state, then the first-time failures (names only). `compared`:
-    was there an earlier report to confirm failures against?"""
+    was there an earlier report to confirm failures against? `hidden`: the
+    layers left off the public map (None: not computed, the list is kept;
+    `partial` says it was a --limit run rather than a run too broken to trust)."""
     counts = {s: sum(r["status"] == s for r in rows) for s in STATUSES}
     todo = [r for r in rows if r["attention"]]
     waiting = [r for r in rows if r["status"] in ("broken", "empty") and not r["attention"]]
@@ -199,8 +264,23 @@ def summary(
         + ".",
         "",
         f"**{len(todo):,} need attention** ({why}).",
-        "This report changes nothing: every layer stays on the map until its spec is edited.",
     ]
+    if partial:
+        lines.append("A partial run (--limit): the list of hidden layers is unchanged.")
+    elif hidden is None:
+        lines.append(
+            "Too many failures for one run to be trusted: the list of layers hidden"
+            " from the map was left as it was."
+        )
+    else:
+        n = len(hidden)
+        lines.append(
+            f"{n:,} {'layer' if n == 1 else 'layers'} broken or empty two runs in a row"
+            f" {'is' if n == 1 else 'are'} hidden from the public map (marked *hidden*) and"
+            " come back the first run they pass. Stale layers stay on the map until their"
+            " spec is edited."
+        )
+    off = set(hidden or ())
     # A server that refuses every connection from the CI runner (some agency
     # firewalls block cloud addresses while browsers get through) is one line,
     # not one per layer.
@@ -223,6 +303,7 @@ def summary(
             lines += ["", f"### {st} ({len(here)})"]
             lines += [
                 f"- `{r['name']}` {r['title']}: `{_clean(r['detail'])}` ([layer]({r['url']}))"
+                + (" *hidden*" if r["name"] in off else "")
                 for r in here
             ]
     if waiting:
@@ -294,13 +375,23 @@ class ResponseTooLarge(httpx.HTTPError):
 async def _get(client: httpx.AsyncClient, url: str, params: dict) -> tuple[dict | str, str]:
     """(parsed body or why not, Access-Control-Allow-Origin); one retry on a
     network error, 429, 5xx or an ArcGIS error (often a busy server's 500
-    inside an HTTP 200)."""
+    inside an HTTP 200), or as a browser after a 401/403 (see BROWSER_UA)."""
     why, acao = "", ""
-    for attempt in range(2):
-        if attempt:
-            await asyncio.sleep(5)
+    headers = {"Origin": ORIGIN}
+    retried = False  # the one retry for a busy server (the browser retry is extra)
+
+    async def busy() -> bool:
+        """Wait and try again, once per request."""
+        nonlocal retried
+        if retried:
+            return False
+        retried = True
+        await asyncio.sleep(5)
+        return True
+
+    while True:
         try:
-            async with client.stream("GET", url, params=params, headers={"Origin": ORIGIN}) as r:
+            async with client.stream("GET", url, params=params, headers=headers) as r:
                 body = bytearray()
                 async for chunk in r.aiter_bytes():
                     body += chunk
@@ -308,14 +399,22 @@ async def _get(client: httpx.AsyncClient, url: str, params: dict) -> tuple[dict 
                         raise ResponseTooLarge(f"over {MAX_BYTES // 2**20} MB")
         except httpx.HTTPError as exc:
             why = f"no answer ({type(exc).__name__})"
-            continue
+            if await busy():
+                continue
+            break
         if r.status_code == 429 or r.status_code >= 500:
             why = f"HTTP {r.status_code}"
+            if await busy():
+                continue
+            break
+        if r.status_code in (401, 403) and "User-Agent" not in headers:
+            headers = {**headers, "User-Agent": BROWSER_UA}
             continue
         text = body.decode(r.encoding or "utf-8", errors="replace")
         why, acao = parse(r.status_code, text), r.headers.get("access-control-allow-origin", "")
-        if not (isinstance(why, str) and why.startswith("ArcGIS error")):
-            break
+        if isinstance(why, str) and why.startswith("ArcGIS error") and await busy():
+            continue
+        break
     return why, acao
 
 
@@ -361,6 +460,8 @@ async def main(out: Path, limit: int | None, previous_path: Path | None) -> None
         rows = await asyncio.gather(*(one(s) for s in specs))
     for row in rows:
         row["attention"] = needs_attention(row, previous)
+    # A --limit run sees only some layers: it must not unhide the rest.
+    hidden = hidden_layers(rows, previous, load_hidden()) if limit is None else None
     counts = {s: sum(r["status"] == s for r in rows) for s in STATUSES}
     attention = sum(r["attention"] for r in rows)
     out.mkdir(parents=True, exist_ok=True)
@@ -369,12 +470,25 @@ async def main(out: Path, limit: int | None, previous_path: Path | None) -> None
         "counts": counts,
         "attention": attention,
         "compared_with_previous": previous is not None,
+        "hidden": hidden,
         "layers": rows,
     }
     (out / "layer-health.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
-    md = summary(rows, checked=f"{now:%Y-%m-%d}", compared=previous is not None)
+    md = summary(
+        rows,
+        checked=f"{now:%Y-%m-%d}",
+        compared=previous is not None,
+        hidden=hidden,
+        partial=limit is not None,
+    )
     (out / "layer-health.md").write_text(md)
-    print(", ".join(f"{n} {s}" for s, n in counts.items()), f"-> {attention} need attention")
+    if hidden is not None:
+        (out / "hidden-layers.json").write_text(json.dumps(hidden, indent=2) + "\n")
+    print(
+        ", ".join(f"{n} {s}" for s, n in counts.items()),
+        f"-> {attention} need attention,",
+        "hidden list unchanged" if hidden is None else f"{len(hidden)} hidden",
+    )
 
 
 if __name__ == "__main__":

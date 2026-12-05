@@ -498,7 +498,7 @@
   "source": "Nebraska Department of Health and Human Services",
   "license": "NebraskaMAP public data; attribute Nebraska DHHS",
   "view": {
-   "url": "https://gis.ne.gov/Agency/rest/services/DHHS_Licensed_Child_Care/FeatureServer/0",
+   "url": "https://gis.ne.gov/Agency/rest/services/DHHS_Licensed_Child_Care/MapServer/0",
    "fields": {
     "Full_Name": "name",
     "License_Type": "kind",
@@ -514,7 +514,7 @@
    "max_features": 2000
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -96.4395,
@@ -1282,7 +1282,7 @@
   "source": "Minnesota IT Services / MnGeo (Minnesota Geospatial Commons)",
   "license": "Open data per county opt-in (Minnesota Geospatial Commons); attribute MnGeo and the county",
   "view": {
-   "url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/plan_parcels_open/FeatureServer/1",
+   "url": "https://enterprise.gisdata.mn.gov/aghost/rest/services/us_mn_state_mngeo/plan_parcels_open/FeatureServer/0",
    "fields": {
     "state_pin": "parcel_id",
     "anumber": "house_number",
@@ -1302,7 +1302,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -93.2719,
@@ -3083,47 +3083,6 @@
   }
  },
  {
-  "name": "mi-boating-access",
-  "state": "MI",
-  "title": "Public boating access sites (Michigan)",
-  "title_es": "Accesos públicos para botes (Michigan)",
-  "description": "Public boat launches on Michigan lakes and rivers from the DNR inventory.",
-  "description_es": "Rampas públicas para botes en lagos y ríos de Michigan, del inventario del DNR.",
-  "group": "nature",
-  "category": "point",
-  "source": "Michigan DNR",
-  "license": "Michigan Open Data (public); attribute Michigan DNR",
-  "view": {
-   "url": "https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/dnrParksAndRecreation/FeatureServer/1",
-   "fields": {
-    "Detail": "name",
-    "Type": "kind",
-    "Management": "operator",
-    "Surface": "ramp",
-    "Condition": "status",
-    "Comment": "note"
-   },
-   "geometry": "point",
-   "min_zoom": 10,
-   "where": "1=1",
-   "max_features": 2000
-  },
-  "verified": {
-   "date": "2026-10-21",
-   "cors": true,
-   "bbox": [
-    -84.4789,
-    42.1956,
-    -82.7211,
-    43.0044
-   ],
-   "count": 111,
-   "kb": 24,
-   "max_record_count": 2000,
-   "features_in_probe": 111
-  }
- },
- {
   "name": "mi-child-care-centers",
   "state": "MI",
   "title": "Licensed child care centers (Michigan LARA)",
@@ -3423,11 +3382,9 @@
   "source": "Michigan DNR",
   "license": "Michigan Open Data (public); attribute Michigan DNR",
   "view": {
-   "url": "https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/dnrParksAndRecreation/FeatureServer/5",
+   "url": "https://services3.arcgis.com/Jdnp1TjADvSDxMAX/arcgis/rest/services/State_Parks/FeatureServer/2",
    "fields": {
-    "FACILITY": "name",
-    "DISTRICT": "kind",
-    "ACRES": "acres"
+    "Park_Label": "name"
    },
    "geometry": "polygon",
    "min_zoom": 8,
@@ -3436,7 +3393,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -87.1156,
@@ -3447,7 +3404,7 @@
    "count": 60,
    "kb": 78,
    "max_record_count": 2000,
-   "features_in_probe": 60
+   "features_in_probe": 54
   }
  },
  {

@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 
+import httpx
 import pytest
 
 from scripts.layer_health import (
     ORIGIN,
+    _get,
     classify,
+    hidden_layers,
     last_edit,
+    load_hidden,
     load_specs,
     needs_attention,
     parse,
@@ -281,3 +286,141 @@ def test_hourly_live_feeds_are_never_called_stale():
     }
     assert not stale_able(road)
     assert stale_able({**road, "view": {"refresh_s": 86400}})
+
+
+def test_seasonal_centers_may_be_empty():
+    none = {"type": "FeatureCollection", "features": []}
+    for title in (
+        "Cooling centers (San Antonio)",
+        "Open heat & cold relief centers (Contra Costa County)",
+        "Warming centres (Anchorage)",
+    ):
+        assert classify(_spec(title=title), _meta(), none, now=NOW)[0] == "ok"
+    assert classify(_spec(title="Community centers (Fresno)"), _meta(), none, now=NOW)[0] == (
+        "empty"
+    )
+
+
+def _rows(**statuses):
+    return [_row(n.replace("_", "-"), s, False) for n, s in statuses.items()]
+
+
+def test_hidden_after_two_failing_runs_and_back_when_it_passes():
+    rows = _rows(ca_a="broken", ca_b="empty", ca_c="broken", ca_d="stale", ca_e="ok") + _rows(
+        **{f"ca_ok{i}": "ok" for i in range(40)}
+    )
+    previous = {"ca-a": "broken", "ca-b": "broken", "ca-c": "ok", "ca-d": "stale", "ca-e": "broken"}
+    # ca-c failed once (waits), ca-d is stale (a person decides), ca-e recovered.
+    assert hidden_layers(rows, previous, set()) == ["ca-a", "ca-b"]
+    # Already hidden and still failing: stays hidden even without last week's report.
+    assert hidden_layers(rows, None, {"ca-c", "ca-e"}) == ["ca-c"]
+    assert hidden_layers(rows, None, set()) == []
+
+
+def test_servers_refusing_every_connection_are_not_hidden():
+    rows = [
+        {**_row(f"ky-a{i}", "broken", False), "url": f"https://gis.lojic.org/x/MapServer/{i}"}
+        for i in range(2)
+    ]
+    for r in rows:
+        r["detail"] = "layer description: no answer (ConnectTimeout)"
+    rows += _rows(**{f"ky_ok{i}": "ok" for i in range(40)})
+    assert hidden_layers(rows, {"ky-a0": "broken", "ky-a1": "broken"}, set()) == []
+
+
+def test_a_run_where_too_much_failed_changes_nothing():
+    rows = _rows(**{f"ca_x{i}": "broken" for i in range(20)}) + _rows(
+        **{f"ca_ok{i}": "ok" for i in range(80)}
+    )
+    previous = {r["name"]: "broken" for r in rows}
+    assert hidden_layers(rows, previous, set()) is None  # 20% > MAX_HIDDEN_SHARE
+    md = summary(rows, checked="2026-12-02", hidden=None)
+    assert "left as it was" in md
+    # A --limit run doesn't compute the list either, and says so plainly.
+    md = summary(rows, checked="2026-12-02", hidden=None, partial=True)
+    assert "partial run" in md and "trusted" not in md
+
+
+def test_summary_marks_hidden_layers():
+    rows = [_row("ca-a", "broken", True), _row("ca-b", "broken", True)]
+    md = summary(rows, checked="2026-12-02", hidden=["ca-a"])
+    assert "1 layer broken or empty two runs in a row is hidden" in md
+    assert "`ca-a` CA-A" in md and md.split("`ca-a`")[1].split("\n")[0].endswith("*hidden*")
+    assert not md.split("`ca-b`")[1].split("\n")[0].endswith("*hidden*")
+    assert "changes nothing" not in md
+
+
+def test_load_hidden_tolerates_a_missing_or_odd_file(tmp_path):
+    assert load_hidden(tmp_path / "missing.json") == set()
+    bad = tmp_path / "bad.json"
+    bad.write_text("{not json")
+    assert load_hidden(bad) == set()
+    bad.write_text('{"a": 1}')
+    assert load_hidden(bad) == set()
+    good = tmp_path / "good.json"
+    good.write_text('["ca-a", 5, "tx-b"]')
+    assert load_hidden(good) == {"ca-a", "tx-b"}
+    # The committed list parses and holds only state-layer names.
+    assert all(n[2] == "-" for n in load_hidden())
+
+
+class _Server:
+    """Answers like a firewall that refuses script user agents; `script` lists
+    what to do first ("drop": a network error, "403", "500")."""
+
+    def __init__(self, *script: str):
+        self.agents: list[str] = []
+        self.script = list(script)
+
+    def __call__(self, request: httpx.Request) -> httpx.Response:
+        ua = request.headers.get("user-agent", "")
+        self.agents.append(ua)
+        step = self.script.pop(0) if self.script else ""
+        if step == "drop":
+            raise httpx.ConnectError("refused", request=request)
+        if step == "500":
+            return httpx.Response(500, text="busy")
+        if "Mozilla" not in ua:
+            return httpx.Response(403, text="<html>blocked</html>")
+        return httpx.Response(
+            200,
+            json={"fields": []},
+            headers={"access-control-allow-origin": ORIGIN},
+        )
+
+
+def _fetch(server: _Server, monkeypatch) -> tuple:
+    async def no_wait(_s):
+        return None
+
+    monkeypatch.setattr("scripts.layer_health.asyncio.sleep", no_wait)
+
+    async def run():
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(server), headers={"User-Agent": "script"}
+        ) as client:
+            return await _get(client, "https://x.gov/arcgis/rest/services/A/MapServer/0", {})
+
+    return asyncio.run(run())
+
+
+def test_a_firewall_that_blocks_scripts_is_retried_as_a_browser(monkeypatch):
+    server = _Server()
+    body, acao = _fetch(server, monkeypatch)
+    assert body == {"fields": []} and acao == ORIGIN
+    assert server.agents[0] == "script" and "Mozilla" in server.agents[1]
+
+
+def test_a_network_blip_still_leaves_the_browser_retry(monkeypatch):
+    server = _Server("drop")
+    body, _ = _fetch(server, monkeypatch)
+    assert body == {"fields": []}
+    assert len(server.agents) == 3  # blip, 403 as a script, ok as a browser
+
+
+def test_a_dead_server_is_tried_twice_at_most(monkeypatch):
+    server = _Server("drop", "drop", "drop")
+    body, _ = _fetch(server, monkeypatch)
+    assert body == "no answer (ConnectError)" and len(server.agents) == 2
+    server = _Server("500", "500", "500")
+    assert _fetch(server, monkeypatch)[0] == "HTTP 500" and len(server.agents) == 2

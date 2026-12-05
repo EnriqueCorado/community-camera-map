@@ -1565,7 +1565,7 @@
   "source": "Cheyenne and Laramie County GIS Cooperative",
   "license": "Cheyenne and Laramie County GIS Cooperative public ArcGIS service",
   "view": {
-   "url": "https://services1.arcgis.com/e5t4ywWgRBNUuDeU/arcgis/rest/services/Cone_Zone_Project_Impacts_View_Layer/FeatureServer/1",
+   "url": "https://services1.arcgis.com/e5t4ywWgRBNUuDeU/arcgis/rest/services/Cone_Zone_Project_Impacts_VL/FeatureServer/1",
    "fields": {
     "RD_FROM": "from",
     "RD_TO": "to"
@@ -1578,14 +1578,14 @@
    "refresh_s": 3600
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -105.0,
     41.0,
     -104.6,
     41.3
    ],
-   "features_in_probe": 16
+   "features_in_probe": 9
   }
  },
  {
@@ -1600,7 +1600,7 @@
   "source": "Cheyenne and Laramie County GIS Cooperative",
   "license": "Cheyenne and Laramie County GIS Cooperative public ArcGIS service",
   "view": {
-   "url": "https://services1.arcgis.com/e5t4ywWgRBNUuDeU/arcgis/rest/services/Cone_Zone_Project_Impacts_View_Layer/FeatureServer/1",
+   "url": "https://services1.arcgis.com/e5t4ywWgRBNUuDeU/arcgis/rest/services/Cone_Zone_Project_Impacts_VL/FeatureServer/1",
    "fields": {
     "RD_FROM": "from",
     "RD_TO": "to"
@@ -1613,7 +1613,7 @@
    "refresh_s": 3600
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -105.0,
     41.0,
@@ -1729,41 +1729,6 @@
     43.0
    ],
    "features_in_probe": 673
-  }
- },
- {
-  "name": "wy-state-park-trailheads",
-  "state": "WY",
-  "title": "State park trailheads (Wyoming)",
-  "title_es": "Entradas a senderos en parques estatales (Wyoming)",
-  "description": "Trailheads in Wyoming state parks and historic sites, with the park and the kind of trail (hiking, biking, horse).",
-  "description_es": "Entradas a senderos en parques estatales y sitios históricos de Wyoming, con el parque y el tipo de sendero (para caminar, bicicleta, caballo).",
-  "group": "nature",
-  "category": "point",
-  "source": "Wyoming State Parks, Historic Sites & Trails",
-  "license": "Wyoming State Parks, Historic Sites & Trails public ArcGIS service",
-  "view": {
-   "url": "https://services1.arcgis.com/WOPmQY9FJsLgGOzw/arcgis/rest/services/Trailheads_Statewide/FeatureServer/0",
-   "fields": {
-    "Name": "name",
-    "Facility": "park",
-    "NonMotorized_Trail_Type": "trail_type",
-    "Trail_Status": "status"
-   },
-   "geometry": "point",
-   "min_zoom": 7,
-   "where": "1=1",
-   "max_features": 2000
-  },
-  "verified": {
-   "date": "2026-10-22",
-   "bbox": [
-    -111.1,
-    41.0,
-    -104.0,
-    45.0
-   ],
-   "features_in_probe": 19
   }
  },
  {
