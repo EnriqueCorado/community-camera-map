@@ -326,6 +326,8 @@ def test_servers_refusing_every_connection_are_not_hidden():
         r["detail"] = "layer description: no answer (ConnectTimeout)"
     rows += _rows(**{f"ky_ok{i}": "ok" for i in range(40)})
     assert hidden_layers(rows, {"ky-a0": "broken", "ky-a1": "broken"}, set()) == []
+    # Already hidden: a dark server doesn't bring a still-broken layer back.
+    assert hidden_layers(rows, None, {"ky-a0"}) == ["ky-a0"]
 
 
 def test_a_run_where_too_much_failed_changes_nothing():

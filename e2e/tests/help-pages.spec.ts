@@ -108,7 +108,9 @@ test("pages make no requests beyond the page itself, and the browser enforces it
     const shared = urls.filter((u) => new URL(u).origin === new URL(page.url()).origin && /\/help-assets\/site\.[0-9a-f]{12}\.(css|js)$/.test(u));
     expect(shared.filter((u) => u.endsWith(".css")), path).toHaveLength(1);
     expect(shared.filter((u) => u.endsWith(".js")), path).toHaveLength(/^help\/flyers\/[^/]+\/$/.test(path) ? 0 : 1);
-    const others = urls.filter((u) => u !== page.url() && !counts.includes(u) && !shared.includes(u) && !/\/(help|ayuda)\/sw\.js$/.test(new URL(u).pathname));
+    // The tab icon, from this site (browsers may or may not fetch it).
+    const icons = urls.filter((u) => new URL(u).origin === new URL(page.url()).origin && /\/(favicon\.svg|icons\/[a-z0-9-]+\.png)$/.test(u));
+    const others = urls.filter((u) => u !== page.url() && !counts.includes(u) && !shared.includes(u) && !icons.includes(u) && !/\/(help|ayuda)\/sw\.js$/.test(new URL(u).pathname));
     expect(others, path).toEqual([]);
     expect(urls.every((u) => counts.includes(u) || new URL(u).origin === new URL(page.url()).origin), path).toBe(true);
     const csp = await page.locator('meta[http-equiv="Content-Security-Policy"]').getAttribute("content");
@@ -120,6 +122,8 @@ test("pages make no requests beyond the page itself, and the browser enforces it
     if (counter) expect(csp, path).toContain(`connect-src ${new URL(counter).origin};`);
     else expect(csp, path).not.toContain("connect-src");
     await expect(page.locator('meta[name="referrer"]'), path).toHaveAttribute("content", "no-referrer");
+    // Every page has a tab icon (not a blank tab).
+    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]'), path).toHaveAttribute("href", /\/favicon\.svg$/);
   }
   // The theme and Print scripts are allowed by hash: no CSP errors anywhere.
   expect(blocked).toEqual([]);

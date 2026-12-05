@@ -9,8 +9,8 @@
 # Self-healing: a layer broken or empty two runs in a row is also hidden from
 # the public map. The `hide` job (the only one that can push, and it runs no
 # project code) commits the check's hidden-layers.json to
-# frontend/src/hidden-layers.json; the next Pages build (every 15 minutes)
-# leaves those layers out of the catalog (frontend/scripts/split-catalog.mjs).
+# frontend/src/hidden-layers.json; the next scheduled Pages build (a few
+# hours at most) leaves those layers out of the catalog (frontend/scripts/split-catalog.mjs).
 # A layer comes back the first run it passes. Specs are never edited here.
 name: Layer health check
 
@@ -67,8 +67,8 @@ jobs:
   # Commits the list of layers to hide (only names; validated here) so the
   # next Pages build leaves them out. No hidden-layers.json (a --limit run, or
   # a run that failed too broadly to trust) means no change. Pushes made with
-  # this token don't start other workflows; the 15-minute Pages build picks
-  # the list up. This job must never run project code or install packages:
+  # this token don't start other workflows; the next scheduled Pages build
+  # picks the list up. This job must never run project code or install packages:
   # it holds the only token that can push. A failure here doesn't fail the
   # run, so next week's check still compares against this week's report.
   hide:

@@ -363,7 +363,7 @@ runtime. It protects the upstream:
   back to the snapshot).
 
 The map polls the relay every 15 s and glides planes between updates. If the relay is down, it
-falls back to the 15-minute snapshot. Visitors' browsers contact Vercel for this.
+falls back to the last baked snapshot. Visitors' browsers contact Vercel for this.
 
 ```bash
 cd relay && npm ci && vercel login && npm run deploy   # project: stanislaus-flights
@@ -427,10 +427,13 @@ gh variable set COUNTER_URL --body "https://stanislaus-flights.vercel.app/api/co
 4. Check: `curl -s https://stanislaus-flights.vercel.app/api/count` (totals JSON) after the next
    Pages build. To turn it off, delete the `COUNTER_URL` variable (pages stop counting on the next build).
 
-**Keeping the public site live:** `.github/workflows/pages.yml` runs every 15 minutes. It calls
-`backend/scripts/refresh_live.py`, which re-fetches the keyless live layers (flights, fires,
-quakes, alerts, closures, signs, gauges; plus haze and webcam lists hourly) and then rebuilds
-and deploys. A layer whose fetch fails keeps its last committed file. Nothing is committed back.
+**Keeping the public site live:** `.github/workflows/pages.yml` is scheduled every 15 minutes,
+but GitHub delivers only about 8 runs a day, so each run decides what to refresh by the age of
+the data (`backend/scripts/freshness.py`): the keyless live layers (flights, fires, quakes,
+alerts, closures, signs, gauges) every run, hourly/daily/weekly tiers when they're due. Each
+run carries the previous run's data forward through the Actions cache, never deploys data
+older than the live site's, and the `freshness-alarm` job opens an issue when the live data
+goes stale. A layer whose fetch fails keeps its last good file. Nothing is committed back.
 
 **Windy key (optional):** create a free account and key at https://api.windy.com/keys (choose
 "Webcams API"). Then:

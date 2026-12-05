@@ -188,7 +188,7 @@ def hidden_layers(
 ) -> list[str] | None:
     """Names to leave out of the public catalog: broken or empty now, and last
     run too (or already hidden). Servers that refused every connection are
-    left alone (see unreachable_hosts). None when the run looks broken itself
+    left alone (see unreachable_hosts), unless already hidden. None when the run looks broken itself
     (more than MAX_HIDDEN_SHARE of the layers), so the committed list stays."""
     silent = unreachable_hosts(rows)
     last = previous or {}
@@ -196,7 +196,8 @@ def hidden_layers(
         r["name"]
         for r in rows
         if r["status"] in ("broken", "empty")
-        and _host(r["url"]) not in silent
+        # A layer already hidden stays hidden while its server is dark.
+        and (_host(r["url"]) not in silent or r["name"] in hidden_now)
         and (r["name"] in hidden_now or last.get(r["name"]) in ("broken", "empty"))
     )
     if len(out) > MAX_HIDDEN_SHARE * len(rows):

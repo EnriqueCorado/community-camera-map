@@ -15,6 +15,8 @@ const favicon = readFileSync(join(pub, "favicon.svg"), "utf8");
 const jobs = [
   // [svg text, width, height, output under public/]
   [svg("social-card.svg"), 1200, 630, "social-card.png"],
+  // PNG fallback for browsers that ignore SVG favicons (older Safari, some Android).
+  [favicon, 32, 32, "icons/icon-32.png"],
   [favicon, 192, 192, "icons/icon-192.png"],
   [favicon, 512, 512, "icons/icon-512.png"],
   [svg("icon-maskable.svg"), 512, 512, "icons/icon-maskable-512.png"],

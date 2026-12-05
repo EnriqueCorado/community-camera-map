@@ -22,7 +22,7 @@ import type { Contact, Fact } from "./facts";
 import type { SourceRef } from "../components/help/ui";
 import type { Bilingual } from "./letter-types";
 
-export const MCW_CHECKED = "2026-10-22";
+export const MCW_CHECKED = "2026-12-02";
 export const MCW_RECHECK = "2026-12-15";
 export const MCW_IMMIGRANT_RECHECK = "2027-06-01";
 

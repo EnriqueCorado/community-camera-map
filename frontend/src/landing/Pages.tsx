@@ -102,11 +102,14 @@ interface DocProps {
 }
 
 /** In <head>: the theme script (before paint, so dark mode never flashes), the
- *  shared stylesheet, and on flyers their letter-size page rule. */
+ *  tab icons, the shared stylesheet, and on flyers their letter-size page rule. */
 export function HeadAssets({ site, print }: { site: Site; print?: boolean }) {
   return (
     <>
       {!print && <script dangerouslySetInnerHTML={{ __html: DISPLAY_SCRIPT }} />}
+      <link rel="icon" href={`${site.base}favicon.svg`} type="image/svg+xml" />
+      <link rel="icon" href={`${site.base}icons/icon-32.png`} type="image/png" sizes="32x32" />
+      <link rel="apple-touch-icon" href={`${site.base}icons/apple-touch-icon.png`} />
       <link rel="stylesheet" href={site.assets.css.href} integrity={site.assets.css.integrity} />
       {print && <style dangerouslySetInnerHTML={{ __html: FLYER_PAGE_CSS }} />}
     </>

@@ -55,6 +55,7 @@ function withCsp(html) {
     `style-src ${sources(html, /<style>([\s\S]*?)<\/style>/g, /<link rel="stylesheet" href="[^"]+"/)}`,
     `script-src ${sources(html, /<script>([\s\S]*?)<\/script>/g, /<script src="[^"]+"/)}`,
     "worker-src 'self'", // the folder's offline service worker (help/sw.js, ayuda/sw.js)
+    "img-src 'self'", // the tab icon (favicon.svg, icons/icon-32.png)
     // Only pages that count (not flyers) may reach the counter.
     ...(counter && /<body[^>]*\sdata-counter="/.test(html) ? [`connect-src ${new URL(counter).origin}`] : []),
     "base-uri 'none'",

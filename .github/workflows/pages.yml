@@ -519,8 +519,10 @@ jobs:
         continue-on-error: true # the California file stays as the fallback
         run: uv run --locked python scripts/build_alpr_usa.py
       # Only when its files changed (the restore above keeps it from expiring).
+      # Even after a failed step: carry-out (below) records these files' hashes,
+      # so they must be saved too or the next run can't credit their times.
       - name: Save hourly/daily layers
-        if: needs.plan.outputs.hourly == 'true' || needs.plan.outputs.daily == 'true'
+        if: ${{ !cancelled() && (needs.plan.outputs.hourly == 'true' || needs.plan.outputs.daily == 'true') }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
