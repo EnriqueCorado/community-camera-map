@@ -19,6 +19,9 @@ import { TAXES_CHECKED, TAXES_RECHECK } from "./taxes-facts";
 import { UTIL_CHECKED, UTIL_RECHECK } from "./utilities-facts";
 import { LANGUAGES_CHECKED, LANGUAGES_REVIEW_BY } from "./languages-facts";
 import { CLINICS_CHECKED, CLINICS_RECHECK } from "./clinics-facts";
+import { SMOKE_CHECKED } from "./smoke-facts";
+import { INJURY_CHECKED } from "./injury-facts";
+import { EVAC_CHECKED } from "./evacuate-facts";
 import { addDays } from "./dates";
 
 export interface UpkeepItem {
@@ -172,6 +175,9 @@ export function upkeepItems(): UpkeepItem[] {
         ["utilities", UTIL_CHECKED],
         ["languages", LANGUAGES_CHECKED],
         ["clinics", CLINICS_CHECKED],
+        ["smoke", SMOKE_CHECKED],
+        ["injury", INJURY_CHECKED],
+        ["evacuate", EVAC_CHECKED],
       ] as const
     ).map(([id, checked]) => ({
       id: `yearly-${id}`,

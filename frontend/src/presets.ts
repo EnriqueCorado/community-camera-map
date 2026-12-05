@@ -5,7 +5,7 @@ import { stateOfLayer } from "./view-logic";
 export interface Preset {
   id: string;
   /** i18n key for the chip label */
-  label: "presetWildfire" | "presetFlood" | "presetHeat" | "presetHealth" | "presetCommute" | "presetVoting" | "presetGrowth";
+  label: "presetWildfire" | "presetFlood" | "presetHeat" | "presetHealth" | "presetCommute" | "presetVoting" | "presetGrowth" | "presetEvacuate";
   overlays: string[];
   /** State-pack layers to add for the state(s) on screen, matched by name. */
   stateLayers?: RegExp;
@@ -22,6 +22,7 @@ export const PRESETS: Preset[] = [
   { id: "commute", label: "presetCommute", overlays: ["lane-closures", "message-signs", "road-weather", "buses", "fatal-crashes"] },
   { id: "voting", label: "presetVoting", overlays: ["voting"], stateLayers: VOTING_SITE },
   { id: "growth", label: "presetGrowth", overlays: ["housing-proposals", "new-homes", "ceqa-projects"] },
+  { id: "evacuate", label: "presetEvacuate", overlays: ["open-shelters", "lane-closures", "river-gauges", "weather-alerts", "wildfire-perimeters"], stateLayers: /evacuation-zones/ },
 ];
 
 /** Overlay state for a preset: exactly its layers on (only ones that exist),

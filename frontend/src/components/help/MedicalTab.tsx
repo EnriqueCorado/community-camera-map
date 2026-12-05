@@ -2,11 +2,16 @@ import { lazy, Suspense, useState } from "react";
 import type { HelpCopy } from "../../help/copy";
 import type { MedicalView } from "../../help/target";
 import { MedicalHelp } from "./MedicalHelp";
+import { useI18n } from "../../i18n";
+import { EVACUATE_COPY } from "../../help/evacuate-copy";
 
 // The clinic list loads only when opened.
 const ClinicsTool = lazy(() => import("./ClinicsTool").then((m) => ({ default: m.ClinicsTool })));
+// The evacuation plan loads only when opened.
+const EvacuateTool = lazy(() => import("./EvacuateTool").then((m) => ({ default: m.EvacuateTool })));
 
-/** Medical tab: help with a hospital bill, and free and low-cost clinics. */
+/** Medical tab: help with a hospital bill, free and low-cost clinics, and
+ *  getting ready to evacuate (medicines, go-bag, alerts). */
 export function MedicalTab({
   c,
   view,
@@ -23,6 +28,7 @@ export function MedicalTab({
 }) {
   // The view a link in another view just opened, so focus follows the reader there.
   const [linked, setLinked] = useState<MedicalView | null>(null);
+  const { lang } = useI18n();
   const go = (v: MedicalView, fromLink = false) => {
     setLinked(fromLink ? v : null);
     onView(v);
@@ -30,6 +36,7 @@ export function MedicalTab({
   const views: [MedicalView, string][] = [
     ["bills", c.medicalViewBills],
     ["clinics", c.medicalViewClinics],
+    ["evacuate", EVACUATE_COPY[lang].view],
   ];
   return (
     <>
@@ -50,7 +57,11 @@ export function MedicalTab({
             </p>
           }
         >
-          <ClinicsTool c={c} onShowOnMap={onShowOnMap} onBills={() => go("bills", true)} />
+          {view === "evacuate" ? (
+            <EvacuateTool c={c} onShowOnMap={onShowOnMap} />
+          ) : (
+            <ClinicsTool c={c} onShowOnMap={onShowOnMap} onBills={() => go("bills", true)} />
+          )}
         </Suspense>
       )}
     </>

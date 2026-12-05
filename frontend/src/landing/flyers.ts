@@ -254,6 +254,81 @@ export const FLYERS: readonly Flyer[] = [
       },
     },
   },
+  {
+    id: "smoke",
+    to: { tool: "smoke" },
+    layout: "page",
+    side: {
+      en: {
+        headline: "Wildfire smoke at work?",
+        bullets: [
+          "When the air quality index (AQI) for PM2.5 reaches 151, California’s smoke rule protects workers.",
+          "Your employer must tell you the AQI, train you, and give you N95 masks.",
+          "Above 500, respirators are required.",
+          "Report problems to Cal/OSHA. It’s illegal to punish you for it, whatever your immigration status.",
+        ],
+      },
+      es: {
+        headline: "¿Humo de incendios en el trabajo?",
+        bullets: [
+          "Cuando el índice de calidad del aire (AQI) de PM2.5 llega a 151, la regla del humo de California protege a los trabajadores.",
+          "Su empleador debe decirle el AQI, capacitarle y darle mascarillas N95.",
+          "Con más de 500, los respiradores son obligatorios.",
+          "Reporte los problemas a Cal/OSHA. Es ilegal castigarle por eso, sin importar su estatus migratorio.",
+        ],
+      },
+    },
+  },
+  {
+    id: "injury",
+    to: { tool: "injury" },
+    layout: "page",
+    side: {
+      en: {
+        headline: "Hurt or sick because of your job?",
+        bullets: [
+          "Workers’ comp pays for medical care and part of your lost wages.",
+          "Tell your employer in writing right away. They must give you the claim form (DWC 1).",
+          "It covers you whatever your immigration status.",
+          "Get a free letter to report your injury, and free help from the state.",
+        ],
+      },
+      es: {
+        headline: "¿Se lastimó o se enfermó por su trabajo?",
+        bullets: [
+          "La compensación de trabajadores paga la atención médica y parte de los sueldos que pierda.",
+          "Avísele por escrito a su empleador de inmediato. Le debe dar el formulario de reclamo (DWC 1).",
+          "Le cubre sin importar su estatus migratorio.",
+          "Obtenga una carta gratis para avisar de su lesión, y ayuda gratis del estado.",
+        ],
+      },
+    },
+  },
+  {
+    id: "evacuate",
+    to: { tool: "evacuate" },
+    layout: "page",
+    side: {
+      en: {
+        headline: "Ready if you have to evacuate?",
+        bullets: [
+          "Sign up for StanAware, Stanislaus County’s emergency alerts by call, text or email.",
+          "Evacuation Warning: get ready, and leave now if you need extra time. Evacuation Order: leave now.",
+          "Make a family plan: meeting places, medicines, and a go-bag list.",
+          "Print it free. Nothing you type is saved.",
+        ],
+      },
+      es: {
+        headline: "¿Listos si tienen que evacuar?",
+        bullets: [
+          "Inscríbase en StanAware, las alertas de emergencia del condado de Stanislaus por llamada, texto o correo.",
+          "Aviso de evacuación: prepárese, y salga ya si necesita más tiempo. Orden de evacuación: salga ahora.",
+          "Haga un plan familiar: lugares de encuentro, medicamentos y una lista para la mochila de emergencia.",
+          "Imprímalo gratis. Nada de lo que escriba se guarda.",
+        ],
+      },
+    },
+  },
 ];
 
 /** Shared flyer wording (both languages appear on every flyer). */

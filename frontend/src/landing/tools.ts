@@ -38,6 +38,13 @@ import { UTIL_CHECKED, UTIL_CONTACTS, UTIL_FACTS, UTIL_SOURCES } from "../help/u
 import { UTILITIES_COPY } from "../help/utilities-copy";
 import { longDate } from "../help/dates";
 import { LOCALE } from "../i18n";
+import { SMOKE_CHECKED, SMOKE_FACTS } from "../help/smoke-facts";
+import { SMOKE_COPY } from "../help/smoke-copy";
+import { INJURY_CHECKED, INJURY_FACTS } from "../help/injury-facts";
+import { INJURY_COPY } from "../help/injury-copy";
+import { EVAC_CHECKED, EVAC_FACTS } from "../help/evacuate-facts";
+import { EVACUATE_COPY } from "../help/evacuate-copy";
+import { EVAC_SECTIONS } from "../help/evacuate";
 
 /** A place to call or visit (the shape every facts file's contacts share). */
 export interface PlaceInfo {
@@ -69,7 +76,10 @@ export type ToolId =
   | "daca"
   | "taxes"
   | "utilities"
-  | "court";
+  | "court"
+  | "smoke"
+  | "injury"
+  | "evacuate";
 
 /** A line in a section. `esEn`: an English part shown first on the Spanish page
  *  (marked lang="en"), e.g. the official civics question the officer asks. */
@@ -637,6 +647,82 @@ export const TOOLS: readonly ToolPage[] = [
     ],
     sources: COURT_SOURCES,
     checked: COURT_CHECKED,
+  },
+  {
+    id: "smoke",
+    group: "work",
+    slug: { en: "smoke-at-work", es: "humo-en-el-trabajo" },
+    target: { tab: "work", view: "smoke" },
+    name: { en: SMOKE_COPY.en.view, es: SMOKE_COPY.es.view },
+    summary: {
+      en: "What your employer must do when wildfire smoke makes the air unhealthy: N95 masks, warnings and training, and how to report a problem.",
+      es: "Lo que su empleador debe hacer cuando el humo de incendios hace que el aire no sea sano: mascarillas N95, avisos y capacitación, y cómo reportar un problema.",
+    },
+    intro: {
+      en: "California has a rule for work when wildfire smoke makes the air unhealthy. It starts when the Air Quality Index (AQI) for PM2.5 reaches 151. The free tool shows the nearest air monitor’s reading for your city and only the rules that apply.",
+      es: "California tiene una regla para el trabajo cuando el humo de los incendios hace que el aire no sea sano. Empieza cuando el Índice de Calidad del Aire (AQI) de PM2.5 llega a 151. La herramienta gratis muestra la lectura del monitor de aire más cercano a su ciudad y solo las reglas que aplican.",
+    },
+    groups: [
+      group({ en: "When the rule applies", es: "Cuándo aplica la regla" }, SMOKE_FACTS.scope),
+      group({ en: SMOKE_COPY.en.at151Title, es: SMOKE_COPY.es.at151Title }, SMOKE_FACTS.at151),
+      group({ en: SMOKE_COPY.en.over500Title, es: SMOKE_COPY.es.over500Title }, SMOKE_FACTS.over500),
+      group({ en: SMOKE_COPY.en.exemptionsTitle, es: SMOKE_COPY.es.exemptionsTitle }, SMOKE_FACTS.exemptions),
+      group({ en: SMOKE_COPY.en.healthTitle, es: SMOKE_COPY.es.healthTitle }, SMOKE_FACTS.health),
+      group({ en: SMOKE_COPY.en.rightsTitle, es: SMOKE_COPY.es.rightsTitle }, SMOKE_FACTS.rights),
+    ],
+    places: [HEAT_FACTS.calOshaLine, HEAT_FACTS.modestoOffice],
+    sources: SMOKE_FACTS.sources,
+    checked: SMOKE_CHECKED,
+  },
+  {
+    id: "injury",
+    group: "work",
+    slug: { en: "hurt-at-work", es: "lesion-en-el-trabajo" },
+    target: { tab: "work", view: "injury" },
+    name: { en: INJURY_COPY.en.view, es: INJURY_COPY.es.view },
+    summary: {
+      en: "Workers’ comp step by step: tell your employer, get the claim form, medical care and lost wages, whatever your immigration status. With a letter to report your injury.",
+      es: "La compensación de trabajadores paso a paso: avísele a su empleador, pida el formulario de reclamo, atención médica y sueldos perdidos, sin importar su estatus migratorio. Con una carta para avisar de su lesión.",
+    },
+    intro: {
+      en: `${INJURY_COPY.en.lead} ${INJURY_COPY.en.notAdvice}`,
+      es: `${INJURY_COPY.es.lead} ${INJURY_COPY.es.notAdvice}`,
+    },
+    groups: [
+      group({ en: INJURY_COPY.en.stepsTitle, es: INJURY_COPY.es.stepsTitle }, INJURY_FACTS.steps),
+      group({ en: INJURY_COPY.en.medicalTitle, es: INJURY_COPY.es.medicalTitle }, INJURY_FACTS.medical),
+      group({ en: INJURY_COPY.en.rightsTitle, es: INJURY_COPY.es.rightsTitle }, INJURY_FACTS.rights),
+    ],
+    places: [INJURY_FACTS.iaLine, ...INJURY_FACTS.offices],
+    sources: INJURY_FACTS.sources,
+    checked: INJURY_CHECKED,
+  },
+  {
+    id: "evacuate",
+    group: "health",
+    slug: { en: "evacuation-plan", es: "plan-de-evacuacion" },
+    target: { tab: "medical", view: "evacuate" },
+    name: { en: EVACUATE_COPY.en.view, es: EVACUATE_COPY.es.view },
+    summary: {
+      en: "Sign up for Stanislaus County’s emergency alerts, know what an evacuation order means, and print a household plan with meeting places, medicines and a go-bag list.",
+      es: "Inscríbase en las alertas de emergencia del condado de Stanislaus, sepa qué significa una orden de evacuación, e imprima un plan para su hogar con lugares de encuentro, medicamentos y una lista para su mochila de emergencia.",
+    },
+    intro: {
+      en: `${EVACUATE_COPY.en.lead} ${EVACUATE_COPY.en.private}`,
+      es: `${EVACUATE_COPY.es.lead} ${EVACUATE_COPY.es.private}`,
+    },
+    groups: [
+      group({ en: EVACUATE_COPY.en.alertsTitle, es: EVACUATE_COPY.es.alertsTitle }, EVAC_FACTS.alerts),
+      group({ en: EVACUATE_COPY.en.termsTitle, es: EVACUATE_COPY.es.termsTitle }, EVAC_FACTS.terms),
+      group({ en: EVACUATE_COPY.en.planTitle, es: EVACUATE_COPY.es.planTitle }, EVAC_FACTS.plan),
+    ],
+    sections: EVAC_SECTIONS.filter((x) => x.id === "gobag").map((x) => ({
+      title: x.title,
+      items: (x.todo ?? []).map((t) => t.label),
+    })),
+    places: [EVAC_FACTS.county],
+    sources: EVAC_FACTS.sources,
+    checked: EVAC_CHECKED,
   },
 ];
 

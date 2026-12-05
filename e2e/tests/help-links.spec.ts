@@ -23,6 +23,9 @@ import * as TAXES from "../../frontend/src/help/taxes-facts";
 import * as UTIL from "../../frontend/src/help/utilities-facts";
 import * as LANGUAGES from "../../frontend/src/help/languages-facts";
 import * as CLINICS from "../../frontend/src/help/clinics-facts";
+import * as SMOKE from "../../frontend/src/help/smoke-facts";
+import * as INJURY from "../../frontend/src/help/injury-facts";
+import * as EVACUATE from "../../frontend/src/help/evacuate-facts";
 
 import { BROWSER_HEADERS, describe, isBotBlockingHost, retryAsBrowser, verdict, type Answer } from "./link-hosts";
 
@@ -66,6 +69,9 @@ function links(): string[] {
     ...JSON.stringify(UTIL).match(/https:\/\/[^"\s]+/g) ?? [],
     ...JSON.stringify(CLINICS).match(/https:\/\/[^"\s]+/g) ?? [],
     ...JSON.stringify(LANGUAGES).match(/https:\/\/[^"\s]+/g) ?? [],
+    ...JSON.stringify(SMOKE).match(/https:\/\/[^"\s]+/g) ?? [],
+    ...JSON.stringify(INJURY).match(/https:\/\/[^"\s]+/g) ?? [],
+    ...JSON.stringify(EVACUATE).match(/https:\/\/[^"\s]+/g) ?? [],
     ...legal.offices.flatMap((o: { website: string; sources: string[] }) => [o.website, ...o.sources]),
   ];
   return [...new Set(all.filter((u): u is string => !!u && u.startsWith("https://")))].sort();
