@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { api } from "../api/client";
 import { CameraStore } from "../camera-store";
 import type { CameraPoints, CameraText } from "../camera-data";
@@ -11,9 +11,15 @@ type State =
 /** Opens the camera list once on mount: on the static site just its small
  *  index (positions + counts; search and full records load on demand), from
  *  the dev API the whole list. Re-renders when the store swaps in a newer index
- *  or the search rows arrive. */
-export function useCameras(): State {
+ *  or the search rows arrive. `retry` starts the load again (error screen's
+ *  "Try again"). */
+export function useCameras(): [State, () => void] {
   const [state, setState] = useState<State>({ status: "loading" });
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => {
+    setState({ status: "loading" });
+    setAttempt((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -34,7 +40,7 @@ export function useCameras(): State {
       cancelled = true;
       unsubscribe();
     };
-  }, []);
+  }, [attempt]);
 
-  return state;
+  return [state, retry];
 }

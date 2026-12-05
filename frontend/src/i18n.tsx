@@ -9,8 +9,6 @@ export const LANGS: Lang[] = ["en", "es"];
 const en = {
   loading: "Loading cameras…",
   loadingLayers: "Loading layers…",
-  apiError: "Couldn’t reach the API.",
-  apiHint: "Is the backend running on port 8000?",
   skipToSearch: "Skip to camera search",
   mapLabel: "Map of cameras and data layers. Use the arrow keys to pan and plus or minus to zoom.",
   titleA: "Community",
@@ -651,6 +649,18 @@ const en = {
   kindWorkers: "Workers & wages",
   kindCourt: "Court self-help",
   kindConsumer: "Debt & consumer",
+  // Map quick wins: load error screen, popup links, share button.
+  loadErrorTitle: "The map didn’t load.",
+  loadErrorBody: "This is usually a weak or dropped internet connection. Check your connection and try again.",
+  loadRetry: "Try again",
+  loadErrorHelp: "The free help pages work without the map:",
+  devApiHint: "Developer note: is the backend running on port 8000?",
+  popupDirections: "Directions (Google Maps)",
+  shareView: "Share this view",
+  shareViewLabel: "Share a link to this map view",
+  shareViewCopied: "Link copied. Paste it in a message to share this view.",
+  shareViewFailed: "Couldn’t copy. Copy the link from the address bar instead.",
+  shareViewText: "A map of public cameras and free local services",
 } as const;
 
 export type Key = keyof typeof en;
@@ -658,8 +668,6 @@ export type Key = keyof typeof en;
 const es: Record<Key, string> = {
   loading: "Cargando cámaras…",
   loadingLayers: "Cargando capas…",
-  apiError: "No se pudo conectar con la API.",
-  apiHint: "¿Está corriendo el backend en el puerto 8000?",
   skipToSearch: "Ir a la búsqueda de cámaras",
   mapLabel:
     "Mapa de cámaras y capas de datos. Use las flechas para desplazarse y los signos más o menos para acercar o alejar.",
@@ -1302,6 +1310,18 @@ const es: Record<Key, string> = {
   kindWorkers: "Trabajo y salarios",
   kindCourt: "Autoayuda en la corte",
   kindConsumer: "Deudas y consumo",
+  // Map quick wins: load error screen, popup links, share button.
+  loadErrorTitle: "El mapa no cargó.",
+  loadErrorBody: "Casi siempre es porque la conexión a internet está débil o se cortó. Revise su conexión e intente de nuevo.",
+  loadRetry: "Intentar de nuevo",
+  loadErrorHelp: "Las páginas de ayuda gratis funcionan sin el mapa:",
+  devApiHint: "Nota para desarrolladores: ¿está corriendo el backend en el puerto 8000?",
+  popupDirections: "Cómo llegar (Google Maps)",
+  shareView: "Compartir esta vista",
+  shareViewLabel: "Compartir un enlace a esta vista del mapa",
+  shareViewCopied: "Enlace copiado. Péguelo en un mensaje para compartir esta vista.",
+  shareViewFailed: "No se pudo copiar. Copie el enlace de la barra de direcciones.",
+  shareViewText: "Un mapa de cámaras públicas y servicios locales gratis",
 };
 
 const DICTS: Record<Lang, Record<Key, string>> = { en, es };

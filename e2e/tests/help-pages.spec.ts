@@ -57,6 +57,33 @@ test("every page loads with one h1, the right language, a canonical link, and no
   expect(errors).toEqual([]);
 });
 
+test("link previews show the free-help card (not the camera map's), with size, alt text and a large card", async ({ page, request }) => {
+  const card = `${LIVE}help-card.png`;
+  for (const path of ["help/", "ayuda/", "help/rent-increase/", "ayuda/aumento-de-renta/", "help/punjabi/", "help/flyers/general/"]) {
+    const html = await (await request.get(path)).text();
+    await page.setContent(html.replace(/<script[\s\S]*?<\/script>/g, ""));
+    const meta = (sel: string) => page.locator(sel).getAttribute("content");
+    expect(await meta('meta[property="og:image"]'), path).toBe(card);
+    expect(await meta('meta[property="og:image:width"]'), path).toBe("1200");
+    expect(await meta('meta[property="og:image:height"]'), path).toBe("630");
+    expect((await meta('meta[property="og:image:alt"]'))?.length ?? 0, path).toBeGreaterThan(30);
+    expect(await meta('meta[name="twitter:card"]'), path).toBe("summary_large_image");
+    expect(await meta('meta[name="twitter:image"]'), path).toBe(card);
+    expect(html, path).not.toContain("social-card.png");
+  }
+  const alt = async (path: string) => {
+    await page.setContent((await (await request.get(path)).text()).replace(/<script[\s\S]*?<\/script>/g, ""));
+    return page.locator('meta[property="og:image:alt"]').getAttribute("content");
+  };
+  expect(await alt("ayuda/")).toMatch(/^Ayuda gratis/);
+  // The image itself ships with the build.
+  const png = await request.get("help-card.png");
+  expect(png.status()).toBe(200);
+  expect(png.headers()["content-type"]).toContain("image/png");
+  const head = await png.body();
+  expect([head.readUInt32BE(16), head.readUInt32BE(20)]).toEqual([1200, 630]); // IHDR width, height
+});
+
 test("each page's language switch goes to the same page in the other language", async ({ page }) => {
   for (let i = 0; i < TOOL_PAGES.en.length; i++) {
     await page.goto(`help/${TOOL_PAGES.en[i]}/`);

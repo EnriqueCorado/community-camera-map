@@ -20,6 +20,7 @@ import { NearMe, type NearPoint } from "./NearMe";
 import { DisplaySettings } from "./DisplaySettings";
 import { HistoryPicker } from "./HistoryPicker";
 import { LiveStamp } from "./LiveStamp";
+import { ShareViewButton, ShareViewStatus, useShareView } from "./ShareView";
 import { PRESETS, activePreset, applyPreset } from "../presets";
 import { HISTORY_LAYERS } from "../history";
 import { useI18n, layerTitle, type Key } from "../i18n";
@@ -268,6 +269,7 @@ export function Sidebar({
   onHistoryDate,
 }: Props) {
   const { lang, setLang, t, locale } = useI18n();
+  const shareView = useShareView();
   // The sticky header's height (it wraps with the language and camera count)
   // drives the sidebar's scroll padding, so focus never lands under it.
   const headRef = useRef<HTMLDivElement>(null);
@@ -626,11 +628,15 @@ export function Sidebar({
         </div>
         <p className="sidebar__sub">{t("camerasCount", { n: fmt(cameraCount), k: fmt(agencyCount) })}</p>
         <div className="sidebar__meta">
-          <button type="button" className="linkbtn" onClick={onAbout}>
-            {t("about")}
-          </button>
+          <div className="sidebar__links">
+            <button type="button" className="linkbtn" onClick={onAbout}>
+              {t("about")}
+            </button>
+            <ShareViewButton onShare={shareView.share} />
+          </div>
           <LiveStamp bakedAt={bakedAt} liveAt={liveAt} />
         </div>
+        <ShareViewStatus status={shareView.status} manual={shareView.manual} />
       </div>
       {/* Outside the sticky header, so the header stays short. */}
       <div className="helpbtn__wrap">

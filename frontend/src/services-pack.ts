@@ -20,6 +20,7 @@
 // dl the government's consulate list · hl help line (every link is
 // re-checked against the country's own hosts).
 import type { Lang } from "./i18n"; // type-only: erased at build
+import type { PopupRow } from "./popup-logic"; // type-only too
 
 export const SERVICE_COLORS: Record<string, string> = {
   "immigration-legal-help": "#0d9488",
@@ -587,7 +588,8 @@ export function phone(v: unknown): string {
 
 export interface ServicePopup {
   title: string;
-  rows: [string, string][];
+  /** Phone rows carry "tel" (organization numbers: tap to call). */
+  rows: PopupRow[];
   /** `hosts`: the allowlist the popup re-checks this link against (default:
    *  the shared WEBCAM_PAGE_HOSTS). */
   link?: { href: string; label: string; hosts?: readonly string[] };
@@ -669,7 +671,7 @@ export function servicePopup(
           [L("survey"), starText(p.ss, true)],
         ]
       : [[layer === "hospice-providers" ? L("familySurvey") : L("stars"), starText(p.st, true)]];
-  const rows: [string, string][] = [
+  const rows: PopupRow[] = [
     ...starRows,
     [housing ? L("serves") : L("type"), isTreatment ? "" : [typeLabel(p.t), kind].filter(Boolean).join(" · ")],
     [L("program"), layer === "hud-multifamily" ? hudProgram(p.pr, lang) : ""],
@@ -682,9 +684,9 @@ export function servicePopup(
     ],
     [L("address"), str(p.a)],
     [L("city"), city],
-    [L("phone"), phone(p.p)],
-    [L("enroll"), phone(p.rp)],
-    [L("helpLine"), consulate ? phone(p.hl) : ""],
+    [L("phone"), phone(p.p), "tel"],
+    [L("enroll"), phone(p.rp), "tel"],
+    [L("helpLine"), consulate ? phone(p.hl) : "", "tel"],
     [L("appointments"), consulate ? shortUrl(consulateUrl(cc, p.ap)) : ""],
     [L("languages"), langs],
     [L("services"), services],

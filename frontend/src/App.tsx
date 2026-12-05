@@ -45,7 +45,7 @@ function readPanelOpen(): boolean {
 
 export default function App() {
   const { t, lang, locale } = useI18n();
-  const state = useCameras();
+  const [state, retryCameras] = useCameras();
   const { layers: overlayInfos, ensureStates } = useLayers();
 
   // Decode shareable state from the URL hash once, at startup.
@@ -181,9 +181,27 @@ export default function App() {
   if (state.status === "error") {
     return (
       <div className="screen screen--error" role="alert">
-        <p>{t("apiError")}</p>
-        <code>{state.error}</code>
-        <p className="screen__hint">{t("apiHint")}</p>
+        <h1 className="screen__title">{t("loadErrorTitle")}</h1>
+        <p>{t("loadErrorBody")}</p>
+        <button type="button" className="screen__retry" onClick={retryCameras}>
+          {t("loadRetry")}
+        </button>
+        {/* The prerendered help pages are separate files, so they open even
+            when the map's data can't load. Each link is in its own language. */}
+        <p className="screen__hint">{t("loadErrorHelp")}</p>
+        <p className="screen__links">
+          <a href={`${import.meta.env.BASE_URL}help/`} lang="en">
+            Free help
+          </a>
+          <a href={`${import.meta.env.BASE_URL}ayuda/`} lang="es">
+            Ayuda gratis
+          </a>
+        </p>
+        {import.meta.env.DEV && (
+          <p className="screen__hint screen__dev">
+            {t("devApiHint")} <code>{state.error}</code>
+          </p>
+        )}
       </div>
     );
   }

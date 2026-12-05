@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source of public/help-card.png (1200x630): the link preview for the free
+       help pages (/help/, /ayuda/). Warm and plain on purpose: a home, a
+       heart and two greetings; no cameras, maps of cameras or police imagery.
+       Re-render with scripts/art/render.cjs. Keep text within the left 700px. -->
+  <rect width="1200" height="630" fill="#fbf3e6"/>
+  <!-- Soft sun behind the picture -->
+  <circle cx="985" cy="300" r="250" fill="#f7e2c3"/>
+
+  <!-- A home with a heart on the door -->
+  <g>
+    <path d="M830 330 L985 200 L1140 330 L1140 520 Q1140 540 1120 540 L850 540 Q830 540 830 520 Z" fill="#ffffff" stroke="#c2562f" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M805 345 L985 192 L1165 345" fill="none" stroke="#c2562f" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="945" y="400" width="80" height="140" rx="12" fill="#f3b562"/>
+    <path d="M985 462 C 968 446, 950 452, 952 468 C 954 482, 972 492, 985 502 C 998 492, 1016 482, 1018 468 C 1020 452, 1002 446, 985 462 Z" fill="#c2562f"/>
+    <rect x="865" y="380" width="52" height="52" rx="8" fill="#cfe3d4"/>
+    <rect x="1053" y="380" width="52" height="52" rx="8" fill="#cfe3d4"/>
+    <!-- path to the door -->
+    <path d="M950 540 L1020 540 L1070 630 L900 630 Z" fill="#ead2ad"/>
+  </g>
+
+  <!-- Two greetings -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="700">
+    <path d="M770 92 h150 q18 0 18 18 v52 q0 18 -18 18 h-96 l-26 24 v-24 h-28 q-18 0 -18 -18 v-52 q0 -18 18 -18 z" fill="#2f6f5e"/>
+    <text x="845" y="148" font-size="34" fill="#ffffff" text-anchor="middle">Hello</text>
+    <path d="M1005 60 h150 q18 0 18 18 v52 q0 18 -18 18 h-28 v24 l-26 -24 h-96 q-18 0 -18 -18 v-52 q0 -18 18 -18 z" fill="#c2562f"/>
+    <text x="1080" y="116" font-size="34" fill="#ffffff" text-anchor="middle">Hola</text>
+  </g>
+
+  <!-- Words -->
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" fill="#3b2a1e">
+    <text x="72" y="190" font-size="92" font-weight="800">Free help</text>
+    <text x="72" y="300" font-size="92" font-weight="800" fill="#c2562f">Ayuda gratis</text>
+    <text x="74" y="380" font-size="32" font-weight="500" fill="#5b4636">Health care, housing, work, immigration</text>
+    <text x="74" y="424" font-size="32" font-weight="500" fill="#5b4636">Salud, vivienda, trabajo, inmigración</text>
+    <rect x="72" y="476" width="560" height="64" rx="32" fill="#2f6f5e"/>
+    <text x="352" y="519" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle">English · Español · Free · Gratis</text>
+  </g>
+</svg>

@@ -101,6 +101,30 @@ interface DocProps {
   children: ReactNode;
 }
 
+/** The free help pages' link-preview image (scripts/art/help-card.svg: a home
+ *  and "Free help / Ayuda gratis"; the map's social-card.png shows cameras,
+ *  the wrong picture for these pages). Absolute URLs on the live site, as link
+ *  previews need. Meta tags only: nothing loads, so the CSP is unchanged. */
+export const HELP_CARD = { path: "help-card.png", width: 1200, height: 630 };
+export const HELP_CARD_ALT: Record<Lang, string> = {
+  en: "Free help, Ayuda gratis: health care, housing, work and immigration help in English and Spanish.",
+  es: "Ayuda gratis, Free help: ayuda con salud, vivienda, trabajo e inmigración en español e inglés.",
+};
+export function HelpCardMeta({ site, alt }: { site: Site; alt: string }) {
+  const image = absolute(site, HELP_CARD.path);
+  return (
+    <>
+      <meta property="og:image" content={image} />
+      <meta property="og:image:width" content={String(HELP_CARD.width)} />
+      <meta property="og:image:height" content={String(HELP_CARD.height)} />
+      <meta property="og:image:alt" content={alt} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={image} />
+      <meta name="twitter:image:alt" content={alt} />
+    </>
+  );
+}
+
 /** In <head>: the theme script (before paint, so dark mode never flashes), the
  *  tab icons, the shared stylesheet, and on flyers their letter-size page rule. */
 export function HeadAssets({ site, print }: { site: Site; print?: boolean }) {
@@ -150,6 +174,7 @@ function Doc({ site, lang, title, description, path, alternate, print, countId, 
         <meta property="og:description" content={description} />
         <meta property="og:url" content={absolute(site, path)} />
         <meta property="og:locale" content={LOCALE[lang].replace("-", "_")} />
+        <HelpCardMeta site={site} alt={HELP_CARD_ALT[lang]} />
         <meta name="color-scheme" content={print ? "light" : "light dark"} />
         <HeadAssets site={site} print={print} />
       </head>

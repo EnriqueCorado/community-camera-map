@@ -134,3 +134,40 @@ test("static: layer search finds a layer in another state; choosing it turns it 
       .getByRole("button", { name: "Prohibiciones de quemas por condado (Arkansas), Arkansas: activar e ir allí" }),
   ).toBeVisible();
 });
+
+test("static: when the map's data can't load, residents get a plain message, Try again, and the help pages", async ({ page }) => {
+  let block = true;
+  await page.route("**/data/cameras/index.json*", (route) => (block ? route.abort() : route.continue()));
+  await page.goto(BASE + "/");
+  const alert = page.getByRole("alert");
+  await expect(alert.getByRole("heading", { name: "The map didn’t load." })).toBeVisible();
+  await expect(alert).not.toContainText(/API|backend|port 8000|Failed to fetch/i); // no developer talk in a build
+  await expect(alert.getByRole("link", { name: "Free help" })).toHaveAttribute("href", /\/help\/$/);
+  await expect(alert.getByRole("link", { name: "Ayuda gratis" })).toHaveAttribute("href", /\/ayuda\/$/);
+  // The help pages are separate files: they open even when the map's data doesn't.
+  const helpHref = (await alert.getByRole("link", { name: "Free help" }).getAttribute("href")) ?? "";
+  expect((await page.request.get(new URL(helpHref, page.url()).href)).status()).toBe(200);
+  block = false;
+  await alert.getByRole("button", { name: "Try again" }).click();
+  await expect(page.locator(".sidebar__sub")).toContainText(/public cameras from \d+ agencies/i);
+});
+
+test("static: the error screen is in Spanish too", async ({ page }) => {
+  await page.route("**/data/cameras/index.json*", (route) => route.abort());
+  await page.goto(BASE + "/#lang=es");
+  await expect(page.getByRole("heading", { name: "El mapa no cargó." })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Intentar de nuevo" })).toBeVisible();
+});
+
+test("static: Share this view copies the address, which holds the view", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  // Test the copy path: hide the share sheet where the browser has one.
+  await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined }));
+  await page.goto(BASE + "/");
+  await expect(page.locator(".sidebar__sub")).toContainText(/public cameras/i);
+  await page.getByRole("button", { name: "Modesto", exact: true }).click();
+  await expect.poll(() => page.evaluate(() => location.hash)).toMatch(/v=/);
+  await page.getByRole("button", { name: "Share this view" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await page.evaluate(() => location.href));
+});
