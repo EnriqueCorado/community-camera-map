@@ -1,0 +1,30 @@
+# Cloudflare Worker (free plan): a cron trigger only. No public URL: the
+# workers.dev address and preview URLs are off, and there is no fetch handler.
+# Deploy steps: README.md. The token is a secret (wrangler secret put
+# GITHUB_TOKEN), never in this file.
+name = "community-camera-map-watchdog"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+REPO = "EnriqueCorado/community-camera-map"
+WORKFLOW = "pages.yml"
+REF = "main"
+META_URL = "https://enriquecorado.github.io/community-camera-map/data/meta.json"
+# Start a Pages run once the deployed live layers are this old (the fast
+# layers refresh on every run, so a run brings them back to minutes old).
+DISPATCH_AFTER_MINUTES = "75"
+# Keep the issue open past this (the site's amber note and the workflow's own
+# alarm use the same 3 hours).
+STALE_AFTER_MINUTES = "180"
+# No new dispatch within this long of the last manual run (one that keeps
+# failing is retried about hourly, not every 15 minutes).
+COOLDOWN_MINUTES = "55"
+
+[observability]
+enabled = true

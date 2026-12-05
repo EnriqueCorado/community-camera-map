@@ -35,8 +35,9 @@ def test_tiers_follow_data_age_not_the_cron_string():
     fresh = {
         "hourly": NOW - 20 * 60,
         "cameras": NOW - 20 * 60,
-        "daily": NOW - 2 * H,
-        "weekly": NOW - 24 * H,
+        "daily": NOW - 2 * H,  # after today's 11:37 UTC slot
+        "weekly": NOW - 24 * H,  # after Monday's 09:41 UTC slot
+        "weekly:ok": NOW - 24 * H,  # and it finished
         "history": NOW - 20 * H,
     }
     # Whatever cron fired (even the daily or weekly one), nothing slow is due.
@@ -79,6 +80,124 @@ def test_push_and_manual_runs():
         "weekly": False,
         "history": True,
     }
+
+
+def test_manual_auto_runs_plan_by_data_age():
+    """The watchdog's dispatches (tiers=auto) force nothing; a plain manual
+    run (tiers=all, the default) still means "refresh now"."""
+    tiers = {t: NOW for t in ("hourly", "cameras", "daily", "weekly", "weekly:ok", "history")}
+    auto = freshness.plan(tiers, NOW, "workflow_dispatch", mode="auto")
+    assert not any(auto.values())
+    tiers["hourly"] = tiers["cameras"] = NOW - 2 * H
+    auto = freshness.plan(tiers, NOW, "workflow_dispatch", mode="auto")
+    assert auto == {
+        "hourly": True,
+        "cameras": True,
+        "daily": False,
+        "weekly": False,
+        "history": False,
+    }
+    assert freshness.plan(tiers, NOW, "workflow_dispatch", mode="all")["daily"]
+    # The mode only matters for manual runs.
+    assert freshness.plan(tiers, NOW, "push", mode="auto")["hourly"]
+    with pytest.raises(ValueError):
+        freshness.plan(tiers, NOW, "workflow_dispatch", mode="everything")
+
+
+def test_plan_cli_tiers_mode(tmp_path, monkeypatch):
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
+    state = tmp_path / "state"
+    freshness.mark(state, ["hourly", "cameras", "daily", "weekly", "history"], freshness._now())
+    freshness.mark(state, ["weekly"], freshness._now(), ok=True)
+    out = tmp_path / "gh_out"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(out))
+
+    def run(*extra: str) -> dict[str, str]:
+        out.write_text("")
+        base = ["plan", "--state", str(state), "--event", "workflow_dispatch"]
+        assert freshness.main([*base, *extra]) == 0
+        return dict(line.split("=") for line in out.read_text().split())
+
+    assert run("--tiers", "auto")["daily"] == "false"
+    assert run("--tiers", "all")["daily"] == "true"
+    assert run("--tiers", "")["daily"] == "true"  # no input (not a manual run): all
+    assert run()["daily"] == "true"
+    base = ["plan", "--state", str(state), "--event", "workflow_dispatch"]
+    assert freshness.main([*base, "--tiers", "bogus"]) == 2
+
+
+def test_last_slot():
+    def at(*a: int) -> float:
+        return dt.datetime(*a, tzinfo=dt.UTC).timestamp()
+
+    # NOW is Wednesday 2026-12-02 16:02 UTC.
+    assert freshness.last_slot("37 11 * * *", NOW) == at(2026, 12, 2, 11, 37)
+    assert freshness.last_slot("37 11 * * *", at(2026, 12, 2, 11, 36)) == at(2026, 12, 1, 11, 37)
+    assert freshness.last_slot("37 11 * * *", at(2026, 12, 2, 11, 37)) == at(2026, 12, 2, 11, 37)
+    assert freshness.last_slot("41 9 * * 1", NOW) == at(2026, 11, 30, 9, 41)  # Monday
+    # Monday before the slot: the week before.
+    assert freshness.last_slot("41 9 * * 1", at(2026, 11, 30, 9, 0)) == at(2026, 11, 23, 9, 41)
+    assert freshness.last_slot("0 0 * * 0", NOW) == at(2026, 11, 29, 0, 0)  # Sunday
+    with pytest.raises(ValueError):
+        freshness.last_slot("0 0 1 * *", NOW)
+
+
+def test_daily_and_weekly_keep_their_schedule_however_runs_arrive():
+    """Runs arrive irregularly (here every 2-4 hours, like GitHub's ~8 a day):
+    the daily tier runs once a day at the first run after 11:37 UTC, and the
+    weekly tier once a week after Monday 09:41, without drifting earlier."""
+    import random
+
+    rng = random.Random(7)
+    start = dt.datetime(2026, 11, 2, 0, 0, tzinfo=dt.UTC).timestamp()  # a Monday
+    tiers: dict[str, float] = {}
+    runs: dict[str, list[float]] = {"daily": [], "weekly": []}
+    t = start
+    while t < start + 8 * 7 * 24 * H:
+        due = freshness.plan(tiers, t, "schedule", "4,19,34,49 * * * *")
+        for tier in ("daily", "weekly"):
+            if due[tier]:
+                runs[tier].append(t)
+                tiers[tier] = t
+                tiers[f"{tier}:ok"] = t
+        t += rng.uniform(2 * H, 4 * H)
+    daily = [dt.datetime.fromtimestamp(x, dt.UTC) for x in runs["daily"][1:]]  # [0]: cold cache
+    assert len({d.date() for d in daily}) == len(daily)  # once a day at most
+    assert len(daily) >= 8 * 7 - 2
+    for d in daily:  # never before the slot, and at the first run after it
+        slot = d.replace(hour=11, minute=37, second=0, microsecond=0)
+        assert slot <= d < slot + dt.timedelta(hours=4), d
+    weekly = [dt.datetime.fromtimestamp(x, dt.UTC) for x in runs["weekly"][1:]]
+    assert len(weekly) == 8  # every Monday slot (the cold-cache run came before the first)
+    for w in weekly:
+        slot = w.replace(hour=9, minute=41, second=0, microsecond=0)
+        assert w.weekday() == 0 and slot <= w < slot + dt.timedelta(hours=4), w
+
+
+def test_unfinished_weekly_is_retried_after_12_hours(tmp_path):
+    attempt = NOW - 10 * H  # Wednesday, after Monday's slot
+    tiers = {"weekly": attempt}  # attempted, never finished (the old timeout)
+    assert not freshness.plan(tiers, NOW, "schedule")["weekly"]
+    assert freshness.plan(tiers, attempt + 12 * H, "schedule")["weekly"]
+    # An older "finished" doesn't count for a newer attempt.
+    tiers["weekly:ok"] = attempt - 7 * 24 * H
+    assert freshness.plan(tiers, attempt + 12 * H, "schedule")["weekly"]
+    # Finished: not due until next Monday's slot.
+    tiers["weekly:ok"] = attempt
+    assert not freshness.plan(tiers, attempt + 12 * H, "schedule")["weekly"]
+    monday = dt.datetime(2026, 12, 7, 9, 41, tzinfo=dt.UTC).timestamp()
+    assert not freshness.plan(tiers, monday - 60, "schedule")["weekly"]
+    assert freshness.plan(tiers, monday, "schedule")["weekly"]
+    # The daily tier has no retry: an unfinished daily waits for its next slot.
+    assert not freshness.plan({"daily": NOW - 3 * H}, NOW + 13 * H, "schedule")["daily"]
+    # The CLI records both with the plan time.
+    at = str(attempt)
+    assert freshness.main(["mark", "--state", str(tmp_path), "--at", at, "weekly"]) == 0
+    assert freshness.load_tiers(tmp_path) == {"weekly": attempt}
+    assert freshness.main(["mark", "--state", str(tmp_path), "--at", at, "--ok", "weekly"]) == 0
+    assert freshness.load_tiers(tmp_path) == {"weekly": attempt, "weekly:ok": attempt}
+    with pytest.raises(ValueError):
+        freshness.mark(tmp_path, ["fortnightly"], NOW, ok=True)
 
 
 def test_history_once_per_utc_day_from_20_utc():
@@ -326,6 +445,59 @@ async def _async(v):
     return v
 
 
+def test_weekly_refresh_budget_and_oldest_first(tmp_path, monkeypatch):
+    """A slow server can't hold the weekly step past its budget: layers left
+    out make the run exit 3 (so the tier isn't marked finished), and the next
+    run starts with them."""
+    import asyncio
+
+    import refresh_live
+
+    from app.layers import service as svc
+
+    names = ("a-list", "b-list", "c-list", "d-list")
+    out = make_site(tmp_path / "data", {}, dict.fromkeys(names, 0), {})
+    times = out / "layer_times.json"
+    times.write_text(json.dumps({"a-list": NOW, "b-list": NOW - H, "c-list": "x"}))
+    monkeypatch.setattr(refresh_live, "OUT", out)
+    monkeypatch.setattr(svc, "LAYER_TIMES", times)
+    # Never refreshed (or unreadable) first, then the oldest; ties keep their order.
+    assert refresh_live.oldest_first(names) == ("c-list", "d-list", "b-list", "a-list")
+    times.write_text(json.dumps({"a-list": NOW, "b-list": NOW - H}))
+
+    delays = {"a-list": 0.0, "b-list": 5.0, "c-list": 0.0, "d-list": 0.0}
+
+    class Layer:
+        def __init__(self, name):
+            self.name = name
+
+    class FakeLayers:
+        def __init__(self, **_kw):
+            pass
+
+        def list_layers(self):
+            return [Layer(n) for n in names]
+
+        def is_available(self, _layer):
+            return True
+
+        async def get_bytes(self, name):
+            await asyncio.sleep(delays[name])
+            return fc(2).encode()
+
+    monkeypatch.setattr(refresh_live, "LayerService", FakeLayers)
+    monkeypatch.setattr(refresh_live, "sync_catalog", lambda c, _l, _s: c)
+    # Per-layer cap: the slow one is given up on, the rest still refresh.
+    assert asyncio.run(refresh_live.main(names, budget=60, layer_timeout=0.2)) == 0
+    assert set(json.loads(times.read_text())) >= {"a-list", "c-list", "d-list"}
+    assert json.loads(times.read_text())["b-list"] == NOW - H  # kept its old time
+    # Budget: the slow one eats it, so the layers after it are left out.
+    times.write_text("{}")
+    assert asyncio.run(refresh_live.main(("a-list", "b-list", "c-list"), budget=1.2)) == 3
+    assert set(json.loads(times.read_text())) == {"a-list"}
+    assert refresh_live.oldest_first(("a-list", "b-list", "c-list"))[:2] == ("b-list", "c-list")
+
+
 def test_workflow_plans_by_age_and_carries_live_state():
     yaml = pytest.importorskip("yaml")
     wf = yaml.safe_load((ROOT / ".github/workflows/pages.yml").read_text())
@@ -358,6 +530,32 @@ def test_workflow_plans_by_age_and_carries_live_state():
     # Keys stay in their isolated jobs.
     for job in ("build", "plan", "history", "deploy", "freshness-alarm"):
         assert "secrets." not in yaml.safe_dump(jobs[job]), job
+
+
+def test_workflow_tier_crons_dispatch_mode_and_weekly_retry():
+    yaml = pytest.importorskip("yaml")
+    wf = yaml.safe_load((ROOT / ".github/workflows/pages.yml").read_text())
+    on = wf.get("on", wf.get(True))  # PyYAML reads a bare `on:` key as True
+    crons = {c["cron"] for c in on["schedule"]}
+    # Every tier's cron (what its slot or forcing is based on) is scheduled.
+    assert set(freshness.TIER_CRON.values()) <= crons
+    for cron in (freshness.TIER_CRON[t] for t in freshness.CALENDAR):
+        freshness.last_slot(cron, NOW)  # a form last_slot understands
+    # Manual runs choose all|auto; the plan step passes it through env.
+    tiers_input = on["workflow_dispatch"]["inputs"]["tiers"]
+    assert tuple(tiers_input["options"]) == freshness.MODES and tiers_input["default"] == "all"
+    plan_step = next(s for s in wf["jobs"]["plan"]["steps"] if s.get("id") == "plan")
+    assert plan_step["env"]["TIERS"] == "${{ inputs.tiers }}"
+    assert '--tiers "$TIERS"' in plan_step["run"] and "${{" not in plan_step["run"]
+    # Weekly: budgeted below the step timeout; "finished" only after the refresh.
+    weekly = next(s for s in wf["jobs"]["build"]["steps"] if s.get("id") == "weekly")
+    lines = [ln.strip() for ln in weekly["run"].strip().splitlines()]
+    assert lines[0].endswith(" weekly") and "--ok" not in lines[0]
+    assert "refresh_live.py --weekly" in lines[1]
+    assert lines[2].endswith("--ok weekly")
+    budget = float(lines[1].split("--budget ")[1].split()[0])
+    assert budget + 5 * 60 <= weekly["timeout-minutes"] * 60
+    assert weekly["continue-on-error"] is True  # a slow server must not block the deploy
 
 
 def test_every_refreshed_layer_is_carried_by_some_cache():

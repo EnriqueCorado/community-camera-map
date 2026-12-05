@@ -30,6 +30,10 @@
   --dur-3: 280ms;
   --skel: #222b36;
   --skel-hi: #2c3643;
+  /* Warning chip on its own background, so it reads the same in light and
+     dark themes (#422006 on #fde68a: about 11:1). */
+  --warn-bg: #fde68a;
+  --warn-ink: #422006;
   color-scheme: dark;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -198,6 +202,15 @@ body:has(.app) {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+/* LiveStamp's amber "Data may be out of date" note. */
+.sidebar__stale {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 4px;
+  padding: 0 4px;
+  font-weight: 600;
 }
 
 .about {

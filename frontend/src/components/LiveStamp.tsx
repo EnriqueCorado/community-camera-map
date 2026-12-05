@@ -3,16 +3,6 @@ import { ago } from "../freshness";
 import { useI18n } from "../i18n";
 import { liveAge } from "../live-age";
 
-// Amber note on its own background, so it reads the same in light and dark
-// themes (#422006 on #fde68a: about 11:1).
-const STALE_STYLE = {
-  background: "#fde68a",
-  color: "#422006",
-  borderRadius: 4,
-  padding: "0 4px",
-  fontWeight: 600,
-} as const;
-
 /** "Live layers updated 12 min ago" (static site: meta.json's live_at), with
  *  an amber "Data may be out of date" once that's over 3 hours old. Re-reads
  *  the clock every minute, so an open page ages honestly. */
@@ -30,7 +20,7 @@ export function LiveStamp({ bakedAt, liveAt }: { bakedAt: string | null; liveAt:
     if (age.stale) {
       return (
         <span className="sidebar__asof" data-stale="true" title={t("liveStaleDetail", { when, time })}>
-          <span style={STALE_STYLE}>
+          <span className="sidebar__stale">
             <span aria-hidden="true">⚠ </span>
             {t("liveStale")}
           </span>{" "}

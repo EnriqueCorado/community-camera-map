@@ -10,6 +10,7 @@ to git.
     cd backend && uv run python scripts/refresh_live.py --hourly   # + haze, webcams
     cd backend && uv run python scripts/refresh_live.py --daily    # OpenStreetMap places
     cd backend && uv run python scripts/refresh_live.py --weekly   # nationwide service lists
+    cd backend && uv run python scripts/refresh_live.py --weekly --budget 1500 --layer-timeout 600
     cd backend && uv run python scripts/refresh_live.py --keyed    # road ops (511 / OHGO keys)
     cd backend && uv run python scripts/refresh_live.py --carry-in ../live-state   # CI cache
     cd backend && uv run python scripts/refresh_live.py --carry-out ../live-state
@@ -17,6 +18,11 @@ to git.
 --daily and --weekly refresh only their own tier (CI runs the fast refresh
 on every run first; which slower tiers are due is decided by data age in
 scripts/freshness.py, not by which cron fired).
+
+--weekly goes oldest list first. With --budget (seconds) no layer starts once
+it is spent, and the run exits with status 3 if any layer was left out (CI
+then retries the tier hours later instead of a week later, and the retry
+starts with what this run didn't get to). --layer-timeout caps each layer.
 
 Keys: none needed. The Windy list is refreshed separately in CI
 (`--only windy-webcams`) so its key never shares a process with the step that
@@ -32,14 +38,16 @@ import asyncio
 import datetime as dt
 import json
 import logging
+import math
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import httpx
 from bake import SOURCES  # noqa: E402 - sibling script
-from freshness import carry_in, carry_out  # noqa: E402 - sibling script
+from freshness import carry_in, carry_out, read_json  # noqa: E402 - sibling script
 
 from app.core.config import get_settings
 from app.layers import service as _registry  # noqa: F401 - loads every pack before one is imported
@@ -121,8 +129,33 @@ HOURLY = (
 )  # haze reuses fire-cameras
 
 
-async def main(names: tuple[str, ...]) -> int:
+# Exit status when --budget ran out before every layer was tried.
+BUDGET_SPENT = 3
+
+
+def oldest_first(names: tuple[str, ...]) -> tuple[str, ...]:
+    """`names` by their last refresh time (layer_times.json), never-refreshed
+    first; ties keep their order."""
+    times = read_json(OUT / "layer_times.json", {})
+
+    def t(name: str) -> float:
+        try:
+            v = float(times.get(name, 0))
+        except (TypeError, ValueError):
+            return 0.0
+        return v if math.isfinite(v) else 0.0
+
+    return tuple(sorted(names, key=t))
+
+
+async def main(
+    names: tuple[str, ...],
+    budget: float | None = None,
+    layer_timeout: float | None = None,
+) -> int:
     settings = get_settings()
+    start = time.monotonic()
+    left_out: list[str] = []
     catalog_path = OUT / "layers.json"
     catalog = json.loads(catalog_path.read_text())
     by_name = {c["name"]: c for c in catalog}
@@ -136,14 +169,30 @@ async def main(names: tuple[str, ...]) -> int:
         # so layers added since the last bake can be marked available below.
         catalog = sync_catalog(catalog, layers.list_layers(), SOURCES)
         by_name = {c["name"]: c for c in catalog}
-        for name in names:
+        for i, name in enumerate(names):
             layer = next((x for x in layers.list_layers() if x.name == name), None)
             if layer is None or not layers.is_available(layer):
                 print(f"  skip {name}")
                 continue
+            # This layer may use what's left of the budget, up to its own cap.
+            cap = layer_timeout
+            if budget is not None:
+                remaining = budget - (time.monotonic() - start)
+                if remaining < 1:
+                    left_out = list(names[i:])
+                    break
+                cap = remaining if cap is None else min(cap, remaining)
             try:
-                body = await layers.get_bytes(name)
+                body = await asyncio.wait_for(layers.get_bytes(name), cap)
                 n = len(json.loads(body).get("features", []))
+            except TimeoutError:
+                if budget is not None and time.monotonic() - start >= budget - 1:
+                    left_out = list(names[i:])  # cut short by the budget: not really tried
+                    print(f"  keep {name} (budget spent)")
+                    break
+                limit = f" after {cap:.0f} s" if cap is not None else ""
+                print(f"  keep {name} (timed out{limit})")
+                continue
             except Exception as exc:  # noqa: BLE001 - keep the last good file
                 print(f"  keep {name} (refresh failed: {type(exc).__name__})")
                 continue
@@ -165,6 +214,12 @@ async def main(names: tuple[str, ...]) -> int:
         meta["live_at"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
         meta_path.write_text(json.dumps(meta))
     print(f"refreshed {ok}/{len(names)} layers")
+    if left_out:
+        print(
+            f"::warning::refresh budget ({budget:.0f} s) spent; {len(left_out)} layers left "
+            f"for the next run: {', '.join(left_out)}"
+        )
+        return BUDGET_SPENT
     return 0
 
 
@@ -209,6 +264,10 @@ if __name__ == "__main__":
     ap.add_argument("--hourly", action="store_true", help="also refresh slower/heavier layers")
     ap.add_argument("--daily", action="store_true", help="refresh the OpenStreetMap places")
     ap.add_argument("--weekly", action="store_true", help="refresh the nationwide service lists")
+    ap.add_argument(
+        "--budget", type=float, help="seconds: start no layer after this; exit 3 if any was left"
+    )
+    ap.add_argument("--layer-timeout", type=float, help="seconds: give up on one layer after this")
     ap.add_argument("--keyed", action="store_true", help="refresh the keyed road-ops layers")
     ap.add_argument("--only", help="comma-separated layer names (e.g. windy-webcams)")
     ap.add_argument(
@@ -222,6 +281,8 @@ if __name__ == "__main__":
         "--carry-out", type=Path, help="CI: save layers/times/counts/meta to this cached dir"
     )
     args = ap.parse_args()
+    # Progress shows up in the CI log as it happens (and survives a timeout).
+    sys.stdout.reconfigure(line_buffering=True)  # type: ignore[union-attr]
     if args.adopt:
         raise SystemExit(adopt(args.adopt, args.src))
     if args.carry_in:
@@ -237,10 +298,10 @@ if __name__ == "__main__":
         if args.only
         else KEYED  # CI: only in the isolated job that holds the 511 / OHGO keys
         if args.keyed
-        else WEEKLY  # CI refreshes FAST in its own step on every run
+        else oldest_first(WEEKLY)  # CI refreshes FAST in its own step on every run
         if args.weekly
         else DAILY
         if args.daily
         else FAST + (HOURLY if args.hourly else ())
     )
-    raise SystemExit(asyncio.run(main(chosen)))
+    raise SystemExit(asyncio.run(main(chosen, args.budget, args.layer_timeout)))

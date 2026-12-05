@@ -134,3 +134,20 @@ test("static: layer search finds a layer in another state; choosing it turns it 
       .getByRole("button", { name: "Prohibiciones de quemas por condado (Arkansas), Arkansas: activar e ir allí" }),
   ).toBeVisible();
 });
+
+test("static: old live data shows the amber note, colored by the theme variables", async ({ page }) => {
+  await page.route("**/data/meta.json*", async (route) => {
+    const res = await route.fetch();
+    const meta = await res.json();
+    const liveAt = new Date(Date.now() - 5 * 3600_000).toISOString();
+    await route.fulfill({ response: res, json: { ...meta, baked_at: meta.baked_at ?? liveAt, live_at: liveAt } });
+  });
+  await page.goto(BASE + "/");
+  const chip = page.locator(".sidebar__asof[data-stale='true'] .sidebar__stale");
+  await expect(chip).toBeVisible();
+  const style = await chip.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return [s.backgroundColor, s.color, s.fontWeight];
+  });
+  expect(style).toEqual(["rgb(253, 230, 138)", "rgb(66, 32, 6)", "600"]);
+});
