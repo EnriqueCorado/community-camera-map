@@ -90,7 +90,7 @@ export function upkeepItems(): UpkeepItem[] {
     {
       id: "medi-cal-work-start",
       due: MCW_RECHECK,
-      task: "Before Medi-Cal's work rules start: check Massachusetts v. Oz (D. Mass.) for a ruling on CMS's rule, new DHCS county letters (medically frail list, verification), and when current members are first checked (DHCS: March 2027); update medi-cal-work-facts.ts and move MCW_RECHECK.",
+      task: "Before Medi-Cal's work rules start: check whether CMS approved California's hold-harmless plan (fix or remove the \"hold-harmless\" fact) and the request to delay to July 1, 2027; check Massachusetts v. Oz (D. Mass.) for an appeal of the Oct. 29, 2026 ruling on CMS's rule, new DHCS county letters (medically frail list, verification), and when current members are first checked (DHCS: March 2027); update medi-cal-work-facts.ts and move MCW_RECHECK.",
       source: "https://www.dhcs.ca.gov/medi-cal/updates/medi-cal-changes/",
     },
     {
@@ -102,7 +102,7 @@ export function upkeepItems(): UpkeepItem[] {
     {
       id: "rights-monthly",
       due: RIGHTS_RECHECK,
-      task: "Monthly re-check of the know-your-rights page (ICE warrant memo case, SB 627/SB 805/AB 450 rulings, ICE locator, hotline still live, detention centers); update rights-facts.ts and move RIGHTS_RECHECK a month ahead.",
+      task: "Monthly re-check of the know-your-rights page (ICE warrant memo: Gibson Brown v. Mullin, D.D.C., and whether DHS's May 2026 pause on I-205 home entries still stands; SB 627/SB 805/AB 450 rulings, ICE locator, hotline still live, detention centers); update rights-facts.ts and move RIGHTS_RECHECK a month ahead.",
       source: "https://www.ilrc.org/community-resources/know-your-rights",
     },
     {

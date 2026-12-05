@@ -167,3 +167,15 @@ test("copy has the same keys in both languages", () => {
   expect(MEDI_CAL_WORK_COPY.es.todo.length).toBe(MEDI_CAL_WORK_COPY.en.todo.length);
   expect(MEDI_CAL_WORK_COPY.es.shortIdeas.length).toBe(MEDI_CAL_WORK_COPY.en.shortIdeas.length);
 });
+
+test("the hold-harmless plan is shown as pending CMS approval, with its end date, in both languages", () => {
+  const f = MCW_FACTS.when.find((x) => x.id === "hold-harmless")!;
+  expect(f).toBeTruthy();
+  expect(f.en).toContain("June 30, 2027");
+  expect(f.es).toContain("30 de junio de 2027");
+  // Until CMS approves (upkeep: medi-cal-work-start), the fact must say approval is still needed.
+  expect(f.en).toContain("still has to approve");
+  expect(f.es).toContain("todavía tiene que aprobar");
+  expect(f.en).toContain("renew on time");
+  expect(MCW_SOURCES.map((s) => s.url)).toContain("https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf");
+});

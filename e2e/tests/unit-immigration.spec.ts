@@ -115,6 +115,31 @@ test("rights and citizenship facts are cited and complete in both languages", ()
   expect(keys(CIVICS_COPY.es.parts)).toEqual(keys(CIVICS_COPY.en.parts));
 });
 
+test("2026-12-04 re-check: the I-205 pause and the end of the AB 450 injunction, in both languages", () => {
+  const fact = (id: string) => Object.values(RIGHTS.RIGHTS_FACTS).flat().find((f) => f.id === id)!;
+  const memo = fact("warrant-ice-memo-2025");
+  // DHS letter of May 8, 2026: paused, not rescinded; the advice to keep the door closed stays.
+  expect(memo.en).toContain("May 8, 2026");
+  expect(memo.en).toContain("paused");
+  expect(memo.en).toContain("not canceled");
+  expect(memo.en).toContain("no one can promise");
+  expect(memo.es).toContain("8 de mayo de 2026");
+  expect(memo.es).toContain("pausó");
+  expect(memo.es).toContain("nadie puede prometer");
+  // The 2018 preliminary injunction dissolved on the April 2021 dismissal (E.D. Cal. ECF 249).
+  const ab450 = fact("law-ab450");
+  expect(ab450.en).not.toContain("may still be blocked");
+  expect(ab450.es).not.toContain("podría seguir bloqueada");
+  expect(ab450.en).toContain("2021");
+  expect(ab450.es).toContain("2021");
+  expect(ab450.en).toContain("does not require anyone to physically block agents");
+  const urls = RIGHTS.RIGHTS_SOURCES.map((s) => s.url);
+  expect(urls).toContain("https://www.hsgac.senate.gov/wp-content/uploads/26-45805-Blumenthal-S1-SIGNED-Response-5.8.26.pdf");
+  expect(urls).toContain("https://storage.courtlistener.com/recap/gov.uscourts.caed.331791/gov.uscourts.caed.331791.249.0.pdf");
+  for (const u of urls) expect(u).toMatch(/^https:\/\//);
+  expect(RIGHTS.RIGHTS_RECHECK > RIGHTS.RIGHTS_CHECKED).toBe(true);
+});
+
 test("upkeep tracks the monthly rights re-check and the January officials update", () => {
   const ids = upkeepItems().map((i) => i.id);
   expect(ids).toContain("rights-monthly");

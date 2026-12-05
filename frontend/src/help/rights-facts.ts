@@ -14,9 +14,9 @@ import type { Contact, Fact } from "./facts";
 import type { Bilingual } from "./letter-types";
 import type { SourceRef } from "../components/help/ui";
 
-export const RIGHTS_CHECKED = "2026-10-22";
+export const RIGHTS_CHECKED = "2026-12-04";
 /** Litigation moves fast here: re-read the sources every month. */
-export const RIGHTS_RECHECK = "2026-11-22";
+export const RIGHTS_RECHECK = "2027-01-04";
 
 export interface RightsPlace {
   name: Bilingual;
@@ -41,9 +41,9 @@ export const RIGHTS_FACTS = {
     },
     {
       id: "warrant-ice-memo-2025",
-      cite: "ILRC",
-      en: "Change in 2025–2026: an internal ICE memo dated May 12, 2025 tells officers they may force their way into a home with only an I-205 removal warrant (signed by ICE, not a judge) when the person has a final order of removal. ILRC says the memo cites no legal authority and conflicts with ICE's own rules and the Fourth Amendment; it is being challenged in federal court. Advocates still advise keeping the door closed and not opening it without a judge's warrant, but no one can promise that ICE will never enter without one.",
-      es: "Cambio en 2025–2026: un memorando interno de ICE del 12 de mayo de 2025 les dice a los oficiales que pueden entrar a la fuerza a una casa solo con una orden de deportación I-205 (firmada por ICE, no por un juez) si la persona tiene una orden final de deportación. El ILRC dice que el memorando no cita ninguna base legal y contradice las propias reglas de ICE y la Cuarta Enmienda; se está impugnando en una corte federal. Los defensores siguen aconsejando mantener la puerta cerrada y no abrirla sin una orden de un juez, pero nadie puede prometer que ICE nunca entrará sin ella.",
+      cite: "ILRC (Apr. 2026); DHS Secretary letter to Sen. Blumenthal (May 8, 2026)",
+      en: "Change in 2025–2026: an internal ICE memo dated May 12, 2025 tells officers they may force their way into a home with only an I-205 removal warrant (signed by ICE, not a judge) when the person has a final order of removal. ILRC says the memo cites no legal authority and conflicts with ICE's own rules and the Fourth Amendment; it is being challenged in a federal lawsuit that is still pending. In a May 8, 2026 letter to a U.S. senator, the Secretary of Homeland Security wrote that ICE has not canceled the memo, but that he has paused this practice while he reviews the policy. A pause can end at any time. Advocates still advise keeping the door closed and not opening it without a judge's warrant, but no one can promise that ICE will never enter without one.",
+      es: "Cambio en 2025–2026: un memorando interno de ICE del 12 de mayo de 2025 les dice a los oficiales que pueden entrar a la fuerza a una casa solo con una orden de deportación I-205 (firmada por ICE, no por un juez) si la persona tiene una orden final de deportación. El ILRC dice que el memorando no cita ninguna base legal y contradice las propias reglas de ICE y la Cuarta Enmienda; se está impugnando en una demanda federal que sigue pendiente. En una carta del 8 de mayo de 2026 a un senador de EE. UU., el secretario de Seguridad Nacional escribió que ICE no ha cancelado el memorando, pero que él pausó esa práctica mientras revisa la política. Esa pausa puede terminar en cualquier momento. Los defensores siguen aconsejando mantener la puerta cerrada y no abrirla sin una orden de un juez, pero nadie puede prometer que ICE nunca entrará sin ella.",
     },
     {
       id: "right-door-forced",
@@ -249,9 +249,9 @@ export const RIGHTS_FACTS = {
     },
     {
       id: "law-ab450",
-      cite: "California Attorney General + Labor Commissioner",
-      en: "At work (AB 450): within 72 hours of getting a federal notice to inspect I-9 forms or other employee records, employers must post a notice to current employees, in the language they normally use with them. The law also told employers not to voluntarily let immigration agents into nonpublic work areas, or give them employee records, without a judicial warrant (or a subpoena for records). In 2018 a federal court blocked that part of the law for private employers, and it may still be blocked.",
-      es: "En el trabajo (AB 450): dentro de las 72 horas de recibir un aviso federal para inspeccionar los formularios I-9 u otros registros de empleados, el empleador debe avisar a sus empleados actuales, en el idioma que normalmente usa con ellos. La ley también les decía a los empleadores que no dejaran entrar voluntariamente a agentes de inmigración a áreas no públicas, ni les dieran registros de empleados, sin una orden judicial (o una citación para los registros). En 2018 una corte federal bloqueó esa parte de la ley para los empleadores privados, y podría seguir bloqueada.",
+      cite: "Cal DOJ / Labor Commissioner AB 450 FAQ (updated Feb. 18, 2025); U.S. v. California, E.D. Cal. (dismissed 2021)",
+      en: "At work (AB 450): within 72 hours of getting a federal notice to inspect I-9 forms or other employee records, employers must post a notice to current employees, in the language they normally use with them. The law also tells employers not to voluntarily let immigration agents into nonpublic work areas, or give them employee records, without a judicial warrant (or a subpoena for records). A federal court blocked that part for private employers in 2018, but that order ended when the case was dismissed in 2021, and the state's current guidance applies it to all employers. It does not require anyone to physically block agents, and it does not stop agents who come in without permission.",
+      es: "En el trabajo (AB 450): dentro de las 72 horas de recibir un aviso federal para inspeccionar los formularios I-9 u otros registros de empleados, el empleador debe avisar a sus empleados actuales, en el idioma que normalmente usa con ellos. La ley también les dice a los empleadores que no dejen entrar voluntariamente a agentes de inmigración a áreas no públicas, ni les dieran registros de empleados, sin una orden judicial (o una citación para los registros). En 2018 una corte federal bloqueó esa parte para los empleadores privados, pero esa orden terminó cuando se cerró el caso en 2021, y la guía actual del estado la aplica a todos los empleadores. No exige que nadie bloquee físicamente a los agentes, y no detiene a los agentes que entran sin permiso.",
     },
     {
       id: "law-kyir-other",
@@ -334,7 +334,7 @@ export const CARD_NOT_ADVICE = { en: "The cards give examples of how to use your
 export const RIGHTS_SOURCES: SourceRef[] = [
   { label: "ILRC", url: "https://www.ilrc.org/community-resources/know-your-rights/step-step-family-preparedness-plan" },
   { label: "Cal DOJ; ACLU; ILRC", url: "https://oag.ca.gov/system/files/media/guidance-state-local-sb580.pdf" },
-  { label: "ILRC", url: "https://www.ilrc.org/sites/default/files/2026-06/ICE%20Warrants%20Legal%20Analysis.pdf" },
+  { label: "ILRC: Legal Authority of Administrative Immigration Warrants (Apr. 2026, PDF)", url: "https://www.ilrc.org/sites/default/files/2026-06/ICE%20Warrants%20Legal%20Analysis.pdf" },
   { label: "ACLU, Immigrants' Rights, 'Police or ICE are at my home' (Aug 4, 2026)", url: "https://www.aclu.org/know-your-rights/immigrants-rights" },
   { label: "ACLU of Northern California", url: "https://www.aclunorcal.org/know-your-rights/know-your-rights-if-ice-confronts-you/" },
   { label: "California Attorney General (Cal DOJ)", url: "https://oag.ca.gov/system/files/attachments/press-docs/Know%20Your%20Immigration%20Rights%5B88%5D.pdf" },
@@ -351,7 +351,7 @@ export const RIGHTS_SOURCES: SourceRef[] = [
   { label: "California Attorney General (Cal DOJ)", url: "https://oag.ca.gov/system/files/media/appendix-g-know-your-educational-rights-english.pdf" },
   { label: "Cal DOJ, SB 81 Bulletin (October 2025)", url: "https://oag.ca.gov/system/files/attachments/press-docs/SB%2081%20Bulletin%20-%20October%202025.pdf" },
   { label: "U.S. v. California, C.D. Cal. No. 2:25-cv-10999, order of Nov. 17, 2026", url: "https://www.justice.gov/opa/media/1473341/dl?inline=" },
-  { label: "California Attorney General + Labor Commissioner", url: "https://oag.ca.gov/system/files/media/ab450-faqs.pdf" },
+  { label: "Cal DOJ and Labor Commissioner: AB 450 FAQ (updated Feb. 18, 2025, PDF)", url: "https://oag.ca.gov/system/files/media/ab450-faqs.pdf" },
   { label: "Cal DOJ Consumer Alert 'Protect Yourself from Immigration Scams' (EN/ES)", url: "https://oag.ca.gov/system/files/attachments/press-docs/Protect%20Yourself%20from%20Immigration%20Scams%5B62%5D.pdf" },
   { label: "FTC Consumer Alert 'Scammers impersonate US immigration officers', July 14, 2022", url: "https://consumer.ftc.gov/consumer-alerts/2022/07/scammers-impersonate-us-immigration-officers" },
   { label: "California Attorney General (Cal DOJ)", url: "https://oag.ca.gov/news/press-releases/attorney-general-bonta-issues-warning-amid-increased-reports-fake-ice-officers" },
@@ -359,6 +359,9 @@ export const RIGHTS_SOURCES: SourceRef[] = [
   { label: "ice.gov facility page (updated 08/06/2026)", url: "https://www.ice.gov/detain/detention-facilities/golden-state-annex" },
   { label: "Faith in the Valley (Valley Watch Network)", url: "https://faithinthevalley.org/vwn/" },
   { label: "ILRC KYR page; Cal DOJ KYIR alert", url: "https://ilrc.me/findhelp" },
+  { label: "DHS Secretary Mullin, letter to Sen. Blumenthal pausing I-205 home entries (May 8, 2026, PDF)", url: "https://www.hsgac.senate.gov/wp-content/uploads/26-45805-Blumenthal-S1-SIGNED-Response-5.8.26.pdf" },
+  { label: "Gibson Brown v. Mullin, D.D.C. No. 1:26-cv-01131 (challenge to the ICE home-entry memo): docket", url: "https://www.courtlistener.com/docket/73134602/gibson-brown-v-mullin/" },
+  { label: "U.S. v. California, E.D. Cal. No. 2:18-cv-490: joint stipulation of dismissal; the AB 450 injunction dissolved (Apr. 5, 2021, PDF)", url: "https://storage.courtlistener.com/recap/gov.uscourts.caed.331791/gov.uscourts.caed.331791.249.0.pdf" },
   { label: "ACLU: Derechos de los inmigrantes (Spanish)", url: "https://www.aclu.org/know-your-rights/derechos-de-los-inmigrantes" },
   { label: "California Attorney General: Conozca sus derechos de inmigración (Spanish PDF)", url: "https://oag.ca.gov/system/files/attachments/press-docs/Know%20Your%20Immigration%20Rights-es.pdf" },
 ];

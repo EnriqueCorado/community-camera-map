@@ -16,13 +16,20 @@
 //    disenrollments for the work rule alone through June 30, 2027; CHHS, Nov. 19,
 //    2026) and the multistate good-faith request to delay to July 1, 2027. Add
 //    them to the facts once CMS decides.
+//    Checked 2026-12-04: no CMS decision on either yet (the state's mitigation
+//    plan is due to CMS Dec. 11); no appeal on the Massachusetts v. Oz docket
+//    through its last entry (Nov. 6). DHCS's member page (archived Dec. 3) now
+//    tells members they "could lose your Medi-Cal after June 30, 2027" and still
+//    says six-month renewals start March 1, 2027, so the "hold-harmless" fact
+//    below says the plan is pending CMS approval. By MCW_RECHECK: did CMS approve
+//    it? If so, drop "still has to approve"; if not, remove the fact.
 //  - by MCW_IMMIGRANT_RECHECK: the premium amount for state-funded Medi-Cal
 //    (set in the 2027-28 May Revision) and the July 1, 2027 changes.
 import type { Contact, Fact } from "./facts";
 import type { SourceRef } from "../components/help/ui";
 import type { Bilingual } from "./letter-types";
 
-export const MCW_CHECKED = "2026-12-02";
+export const MCW_CHECKED = "2026-12-04";
 export const MCW_RECHECK = "2026-12-15";
 export const MCW_IMMIGRANT_RECHECK = "2027-06-01";
 
@@ -147,6 +154,12 @@ export const MCW_FACTS = {
       es: "Solicitudes nuevas desde el 1 de enero de 2027: el condado revisa el mes antes de que usted solicite. Si ya tiene Medi-Cal, se revisa en su renovación; el estado (DHCS) dice que estas renovaciones empiezan en marzo de 2027 y son cada 6 meses. La página del condado todavía dice enero, así que esté pendiente de su correo.",
     },
     {
+      id: "hold-harmless",
+      cite: "CMS SMD #26-006 (Nov. 13, 2026); CHHS, Nov. 19, 2026; DHCS “Medi-Cal changes” page",
+      en: "California plans to use a federal option so that, from January 1 to June 30, 2027, no one is denied Medi-Cal or loses it only for not meeting the work rule. The federal government (CMS) still has to approve the state’s plan. The county will still ask about your hours and exemptions, and you still have to renew on time and answer every letter. The state (DHCS) says that if the rule applies to you and you don’t meet it, you could lose Medi-Cal after June 30, 2027.",
+      es: "California planea usar una opción federal para que, del 1 de enero al 30 de junio de 2027, a nadie se le niegue ni se le quite Medi-Cal solo por no cumplir la regla de trabajo. El gobierno federal (CMS) todavía tiene que aprobar el plan del estado. El condado igual le preguntará por sus horas y exenciones, y usted todavía tiene que renovar a tiempo y contestar todas las cartas. El estado (DHCS) dice que si la regla aplica a usted y no la cumple, podría perder Medi-Cal después del 30 de junio de 2027.",
+    },
+    {
       id: "any-month",
       cite: "DHCS ACWDL 25-30 pp. 9, 13",
       en: "At a renewal, meeting the rule in any one month since your last review is enough.",
@@ -254,6 +267,8 @@ export const MCW_SOURCES: SourceRef[] = [
   { label: "CMS interim final rule CMS-2454-IFC, 91 FR 33348 (June 3, 2026)", url: CMS_RULE },
   { label: "DHCS All County Welfare Directors Letter 25-30 (work rules, preliminary)", url: ACWDL_25_30 },
   { label: "DHCS: Medi-Cal changes (member page)", url: DHCS_CHANGES },
+  { label: "CMS State Medicaid Director letter #26-006: optional hold harmless period (Nov. 13, 2026, PDF)", url: "https://www.medicaid.gov/Federal-Policy-Guidance/Downloads/smd26006.pdf" },
+  { label: "CHHS: California to use the hold harmless option for the work rules (Nov. 19, 2026)", url: "https://www.chhs.ca.gov/blog/2026/11/19/california-to-use-hold-harmless-option-for-federal-medicaid-work-requirements/" },
   { label: "DHCS: immigration status and Medi-Cal eligibility (Spanish)", url: "https://www.dhcs.ca.gov/es/immigration-status-and-changes-to-medi-cal-eligibility/" },
   { label: "Stanislaus County CSA: H.R. 1 changes to Medi-Cal and CalFresh", url: "https://stanworks.com/hr1/index.html" },
   { label: "Health Consumer Alliance", url: "https://healthconsumer.org" },

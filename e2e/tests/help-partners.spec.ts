@@ -177,7 +177,7 @@ test.describe("Help tools", () => {
         }
       }
     }
-    expect(seen).toContain("Correction: Know your rights with immigration agents (checked October 22, 2026)");
+    expect(seen).toContain("Correction: Know your rights with immigration agents (checked " + longDate(TOOLS.find((t) => t.id === "know-your-rights")!.checked, "en-US") + ")");
     expect(seen).toContain("Corrección: Salarios no pagados (revisado el " + longDate(TOOLS.find((t) => t.id === "wages")!.checked, "es-US") + ")");
     expect(seen.some((s) => s.startsWith("Correction: Get my deposit back (checked "))).toBe(true);
   });
