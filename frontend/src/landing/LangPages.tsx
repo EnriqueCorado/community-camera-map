@@ -12,6 +12,8 @@ import { AI_NOTE_EN, LANG_PAGES, langFlyerPath, langPath, type LangPage } from "
 import {
   absolute,
   HeadAssets,
+  HELP_CARD_ALT,
+  HelpCardMeta,
   homePath,
   PRINT_SCRIPT,
   QrCode,
@@ -51,6 +53,8 @@ function LangDoc({ site, page, title, description, path, print, children }: {
         <meta property="og:description" content={description} />
         <meta property="og:url" content={absolute(site, path)} />
         <meta property="og:locale" content={OG_LOCALE[page.id]} />
+        {/* The card's words are English and Spanish, so is its description. */}
+        <HelpCardMeta site={site} alt={HELP_CARD_ALT.en} />
         <meta name="color-scheme" content={print ? "light" : "light dark"} />
         <HeadAssets site={site} print={print} />
       </head>

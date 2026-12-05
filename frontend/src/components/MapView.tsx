@@ -12,6 +12,8 @@ import { api, type LayerInfo } from "../api/client";
 import { useI18n, layerTitle, ordinal, translateDirection, type Key, type TFn, type Lang } from "../i18n";
 import { prefersReducedMotion } from "../motion";
 import {
+  directionsUrl,
+  DIRECTIONS_HOSTS,
   floodRiskKey,
   freshImage,
   isMissing,
@@ -19,9 +21,12 @@ import {
   ROAD_PAGE_HOSTS,
   safeUrl,
   specRows,
+  telHref,
   tidy,
+  wantsDirections,
   WEBCAM_IMAGE_HOSTS,
   WEBCAM_PAGE_HOSTS,
+  type PopupRow,
 } from "../popup-logic";
 import { attribute, BASIS_KEY, describe, formatRecordDate, type AlprAccess, type Attribution } from "../alpr-access";
 import { deadReckon, flightCells, gibsSatelliteUrl, mergeFlights, RAINVIEWER_URL, radarFrames } from "../live";
@@ -1443,6 +1448,11 @@ function addOverlay(
             : overlayPopup(info, feats[0] ?? {}, i18n);
       const geom = e.features?.[0]?.geometry;
       const at = geom?.type === "Point" ? (geom.coordinates as [number, number]) : ([e.lngLat.lng, e.lngLat.lat] as [number, number]);
+      // Help places (clinics, food banks, cooling centers…): directions to the dot.
+      if (geom?.type === "Point" && wantsDirections(info.name, info.category, info.coverage, feats[0] ?? {})) {
+        const href = directionsUrl(at[0], at[1]);
+        if (href) spec.directions = { href, label: i18n.t("popupDirections"), newTab: i18n.t("opensNewTab") };
+      }
       const help = helpFor(info.name, feats[0] ?? {}, at);
       if (help) spec.section = helpSection(help, i18n.t);
       const popup = openPopup(map, e.lngLat, popupHtml(spec), i18n.t, help ? () => POPUP_HELP.open?.(help) : undefined);
@@ -1809,8 +1819,9 @@ interface PopupSpec {
   /** Layer color for the header dot (from our own palette). */
   color?: string;
   title: string;
-  /** [label, value] rows; empty values are dropped. */
-  rows?: [string, string][];
+  /** [label, value] rows; empty values are dropped. A third "tel" element
+   *  makes an organization's phone number a tap-to-call link. */
+  rows?: PopupRow[];
   /** Public webcams at this spot: latest still + link to the operator's viewer.
    *  Both URLs are re-validated against the host allowlists when rendered. */
   cameras?: {
@@ -1826,6 +1837,8 @@ interface PopupSpec {
   /** Link to the source's own page (re-validated against the allowlist, or
    *  against `hosts` for curated data that lists its own sites). */
   link?: { href: string; label: string; hosts?: readonly string[] };
+  /** "Directions" to a help place (re-validated against DIRECTIONS_HOSTS). */
+  directions?: { href: string; label: string; newTab: string };
   /** Extra block under the rows, e.g. "Who can search it". All plain text. */
   section?: {
     heading: string;
@@ -1845,10 +1858,14 @@ function popupHtml(s: PopupSpec): string {
   const rows = (s.rows ?? [])
     // Drop empty values and the placeholders government datasets use for "missing".
     .filter(([, v]) => !isMissing(v))
-    .map(
-      ([k, v]) =>
-        `<div class="popup__row"><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(String(v))}</dd></div>`,
-    )
+    .map(([k, v, kind]) => {
+      const text = escapeHtml(String(v));
+      // telHref yields only "tel:+" and digits; checked again before use.
+      const tel = kind === "tel" ? telHref(v) : null;
+      const value =
+        tel && /^tel:\+\d{8,15}$/.test(tel) ? `<a class="popup__tel" href="${escapeHtml(tel)}">${text}</a>` : text;
+      return `<div class="popup__row"><dt>${escapeHtml(k)}</dt><dd>${value}</dd></div>`;
+    })
     .join("");
   return (
     `<div class="popup">` +
@@ -1857,6 +1874,7 @@ function popupHtml(s: PopupSpec): string {
     (s.cameras ?? []).map(cameraHtml).join("") +
     (rows ? `<dl class="popup__rows">${rows}</dl>` : "") +
     linkHtml(s.link) +
+    directionsHtml(s.directions) +
     (s.section ? sectionHtml(s.section) : "") +
     `</div>`
   );
@@ -1868,6 +1886,16 @@ function linkHtml(link: PopupSpec["link"]): string {
   return (
     `<a class="popup__link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">` +
     `${escapeHtml(link.label)} <span aria-hidden="true">↗</span></a>`
+  );
+}
+
+function directionsHtml(d: PopupSpec["directions"]): string {
+  const href = d && safeUrl(d.href, DIRECTIONS_HOSTS);
+  if (!d || !href) return "";
+  return (
+    `<a class="popup__link popup__directions" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">` +
+    `${escapeHtml(d.label)} <span aria-hidden="true">↗</span>` +
+    `<span class="sr-only"> ${escapeHtml(d.newTab)}</span></a>`
   );
 }
 
@@ -2760,7 +2788,7 @@ function overlayPopup(info: LayerInfo, p: Record<string, unknown>, i18n: I18nSta
           [t("rowHelpsWith"), kinds.map((k) => t(k)).join(", ")],
           [t("rowCost"), t(cost) + (p.eoir === true ? ` · ${t("legalEoir")}` : "")],
           [t("rowAddress"), [raw(p.address), raw(p.city)].filter(Boolean).join(", ")],
-          [t("rowPhone"), raw(p.phone)],
+          [t("rowPhone"), raw(p.phone), "tel"],
           [t("rowLanguages"), raw(p.languages).split("|").filter(Boolean).join(", ")],
         ],
         link: { href: raw(p.website), label: t("legalWebsite"), hosts: LEGAL_SITE_HOSTS },
@@ -2779,7 +2807,7 @@ function overlayPopup(info: LayerInfo, p: Record<string, unknown>, i18n: I18nSta
       return {
         ...base,
         title: str(p[spec.titleFrom ?? "name"]) || kind,
-        rows: spec.rows.map(([k, prop]) => [t(k), value(prop)] as [string, string]),
+        rows: spec.rows.map(([k, prop]): PopupRow => (k === "rowPhone" ? [t(k), value(prop), "tel"] : [t(k), value(prop)])),
         link: spec.link && p.page ? { href: String(p.page), label: t(spec.link) } : undefined,
       };
     }
@@ -2906,7 +2934,7 @@ function overlayPopup(info: LayerInfo, p: Record<string, unknown>, i18n: I18nSta
           [t("rowAddress"), address.toLowerCase() === title.toLowerCase() ? "" : address],
           [t("rowCity"), str(pick(["CITY", "City", "city", "Situs_City"]))],
           [t("rowType"), str(pick(["TYPE", "Type"]))],
-          [t("rowPhone"), String(pick(["TELEPHONE", "Phone", "phone"]) ?? "")],
+          [t("rowPhone"), String(pick(["TELEPHONE", "Phone", "phone"]) ?? ""), "tel"],
           [t("rowHeight"), height != null ? `${fmt(height)} ft` : ""],
           // Researched state layers: the rest of their allowlisted fields.
           ...(/^[A-Z]{2}$/.test(info.coverage ?? "") ? specRows(p, GENERIC_SHOWN, lang, locale) : []),

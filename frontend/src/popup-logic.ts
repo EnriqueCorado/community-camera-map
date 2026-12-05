@@ -272,3 +272,69 @@ export function specRows(
   }
   return out;
 }
+
+/** A popup row: [label, value], or [label, value, "tel"] for an organization's
+ *  phone number, which popupHtml shows as a tap-to-call link (telHref). Only
+ *  mark rows whose source field is an organization's phone (CLAUDE.md privacy
+ *  rules keep personal phones out of the data entirely). */
+export type PopupRow = [label: string, value: string, kind?: "tel"];
+
+/** `tel:` link for a phone number shown in a popup, or null. Only a plain US
+ *  number (10 digits, or 11 with a leading 1; area code 2-9) or an
+ *  international one written with a leading "+" (8-15 digits). Anything with
+ *  letters, an extension, a slash or two numbers stays plain text. The result
+ *  holds only "tel:+" and digits. */
+export function telHref(v: unknown): string | null {
+  if (typeof v !== "string" && typeof v !== "number") return null;
+  const s = String(v).trim();
+  if (!/^\+?[\d\s().-]+$/.test(s)) return null;
+  const d = s.replace(/\D/g, "");
+  if (s.startsWith("+")) return d.length >= 8 && d.length <= 15 ? `tel:+${d}` : null;
+  const ten = d.length === 11 && d.startsWith("1") ? d.slice(1) : d;
+  return ten.length === 10 && /^[2-9]/.test(ten) ? `tel:+1${ten}` : null;
+}
+
+/** The only host the popup's "Directions" link may point to. */
+export const DIRECTIONS_HOSTS = ["www.google.com"];
+
+/** Google Maps directions to a point (its documented "Maps URLs" link: opens
+ *  the Maps app on Android and iOS when installed, the website elsewhere; the
+ *  starting point is the phone's own location, which we never send). Only the
+ *  place's public coordinates go in the URL. Null for impossible coordinates. */
+export function directionsUrl(lon: unknown, lat: unknown): string | null {
+  if (typeof lon !== "number" || typeof lat !== "number") return null;
+  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lon.toFixed(6)}`;
+}
+
+// Places people go for help: the services pack and school meals (category
+// "service"), OpenStreetMap places (food banks, clinics, pharmacies…), free
+// legal help, and a few hazard-pack places.
+const DIRECTIONS_CATEGORIES = new Set(["service", "poi", "legal"]);
+const DIRECTIONS_LAYERS = new Set([
+  "cooling-centers",
+  "shelters",
+  "open-shelters",
+  "recovery-centers",
+  "sandbags",
+  "hospitals",
+  "snap-stores",
+]);
+// Researched state layers of the same kind, by a word at the start of a name
+// part ("ks-sedgwick-…" must not match "wic").
+const DIRECTIONS_STATE =
+  /-(cool|warm|shelter|emergency-shelter|food|pantr|meal|clinic|free-clinic|health-cent|wic|senior-cent|help|mental-health|veterans-resource)/;
+
+/** Whether a point layer's popup gets a "Directions" link: help places only,
+ *  and never when the data says the point is approximate or only marks the
+ *  area served (services pack `x` 1 / 2), where directions would mislead. */
+export function wantsDirections(
+  name: string,
+  category: string,
+  coverage: string | undefined,
+  p: Record<string, unknown>,
+): boolean {
+  if (p.x === 1 || p.x === 2) return false;
+  if (DIRECTIONS_CATEGORIES.has(category) || DIRECTIONS_LAYERS.has(name)) return true;
+  return /^[A-Z]{2}$/.test(coverage ?? "") && DIRECTIONS_STATE.test(name);
+}
