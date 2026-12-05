@@ -158,10 +158,19 @@ def test_workflow_weekly_cache_lists_match_the_weekly_layers():
     glob = "path: frontend/public/data/layers/*-free-school-meals.geojson\n"
     assert yml.count(glob) == 2
     assert len(re.findall(r"key: school-meals-weekly-v\d+-\$\{\{ github\.run_id \}\}", yml)) == 2
+    # California water/WIC files (national/ca_water.py): their own cache too.
+    from app.layers.national import ca_water
+
+    ca = set(ca_water.WEEKLY)
+    assert ca <= set(WEEKLY)
+    assert len(re.findall(r"key: ca-water-weekly-v\d+-\$\{\{ github\.run_id \}\}", yml)) == 2
+    for part in yml.split("key: ca-water-weekly-")[:2]:
+        paths = part.rsplit("path: |", 1)[1]
+        assert sorted(re.findall(r"layers/([\w-]+)\.geojson", paths)) == sorted(ca)
     for part in yml.split("key: services-weekly-")[:2]:
         paths = part.rsplit("path: |", 1)[1]
         names = re.findall(r"layers/([\w-]+)\.geojson", paths)
-        assert sorted(names) == sorted(set(WEEKLY) - meals)
+        assert sorted(names) == sorted(set(WEEKLY) - meals - ca)
 
 
 def test_every_polygon_view_is_generalized_to_the_zoom():

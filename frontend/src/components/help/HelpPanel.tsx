@@ -120,6 +120,7 @@ export default function HelpPanel({ target, onTarget, onClose, onShowOnMap }: Pr
                 onView={(view) => onTarget({ tab: "medical", view })}
                 hospitalId={target.hospitalId}
                 onShowOnMap={onShowOnMap}
+                onLegal={() => go({ tab: "legal" })}
               />
             )}
             {target.tab === "rent" && (

@@ -31,6 +31,7 @@ export const PAGES = {
   utilities: { target: { tab: "benefits", view: "utilities" }, slug: { en: "utility-bills", es: "facturas-de-luz-y-gas" } },
   court: { target: { tab: "immigration", view: "court" }, slug: { en: "immigration-court", es: "corte-de-inmigracion" } },
   legal: { target: { tab: "legal" }, slug: { en: "legal-aid", es: "ayuda-legal" } },
+  water: { target: { tab: "medical", view: "water" }, slug: { en: "drinking-water", es: "agua-potable" } },
 } as const satisfies Record<string, { target: HelpTarget; slug: Bilingual }>;
 
 export type PageId = keyof typeof PAGES;
@@ -70,6 +71,7 @@ export const START_CHOICES: readonly { page: PageId; label: Bilingual }[] = [
   { page: "utilities", label: { en: "I can’t pay my gas or electric bill / I got a shutoff notice", es: "No puedo pagar la luz o el gas / recibí un aviso de corte" } },
   { page: "court", label: { en: "I have an immigration court date (or I moved)", es: "Tengo una cita en la corte de inmigración (o me mudé)" } },
   { page: "legal", label: { en: "I need a free or low-cost lawyer", es: "Necesito un abogado gratis o de bajo costo" } },
+  { page: "water", label: { en: "Is my tap or well water safe to drink?", es: "¿Es segura para tomar el agua de mi llave o de mi pozo?" } },
 ];
 
 /** Short links, easy to say out loud or write on a whiteboard: /h/<slug>/
@@ -116,6 +118,8 @@ export const SHORT_LINKS: readonly { slug: string; page: PageId | "home"; lang: 
   { slug: "corte", page: "court", lang: "es" },
   { slug: "lawyer", page: "legal", lang: "en" },
   { slug: "abogado", page: "legal", lang: "es" },
+  { slug: "water", page: "water", lang: "en" },
+  { slug: "agua", page: "water", lang: "es" },
 ];
 
 export const SHORT_DIR = "h";

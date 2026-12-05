@@ -191,6 +191,17 @@ STYLES: dict[str, Classes] = {
         ),
         other="#adb5bd",
     ),
+    # OEHHA CalHeatScore, today's score by ZIP (0-4; calheatscore.calepa.ca.gov)
+    "ca-heat-score": Classes(
+        "today",
+        (
+            (("0",), "#fef3c7", "0 Low", "0 Bajo"),
+            (("1",), "#fcd34d", "1 Mild", "1 Leve"),
+            (("2",), "#f97316", "2 Moderate", "2 Moderado"),
+            (("3",), "#dc2626", "3 High", "3 Alto"),
+            (("4",), "#7f1d1d", "4 Severe", "4 Severo"),
+        ),
+    ),
 }
 
 

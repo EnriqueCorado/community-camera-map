@@ -142,7 +142,7 @@ test("facts are cited and complete in both languages; copy matches", () => {
 });
 
 test("registered everywhere a tool must be", () => {
-  expect(MEDICAL_VIEWS).toEqual(["bills", "clinics"]);
+  expect(MEDICAL_VIEWS).toEqual(["bills", "clinics", "water"]);
   expect(isHelpView("medical", "clinics")).toBe(true);
   expect(PAGES.clinics).toEqual({ target: { tab: "medical", view: "clinics" }, slug: { en: "free-clinics", es: "clinicas-gratis" } });
   expect(toolById("clinics").slug).toEqual(PAGES.clinics.slug);

@@ -411,6 +411,18 @@ jobs:
           path: frontend/public/data/layers/*-free-school-meals.geojson
           key: school-meals-weekly-v1-${{ github.run_id }}
           restore-keys: school-meals-weekly-v1-
+      # California water systems at risk, dry wells by tract and WIC stores
+      # (national/ca_water.py), also refreshed by --weekly: their own cache, so
+      # adding them didn't reset the caches above.
+      - name: Restore weekly California water and WIC lists
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            frontend/public/data/layers/ca-water-systems-at-risk.geojson
+            frontend/public/data/layers/ca-dry-wells.geojson
+            frontend/public/data/layers/ca-wic-stores.geojson
+          key: ca-water-weekly-v1-${{ github.run_id }}
+          restore-keys: ca-water-weekly-v1-
       # Everything the last runs refreshed that the caches above don't hold
       # (the fast layer files), plus every layer's time and count and
       # meta.json, wherever the cached copy is newer than the committed one.
@@ -490,6 +502,15 @@ jobs:
         with:
           path: frontend/public/data/layers/*-free-school-meals.geojson
           key: school-meals-weekly-v1-${{ github.run_id }}
+      - name: Save weekly California water and WIC lists
+        if: steps.weekly.outcome != 'skipped'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            frontend/public/data/layers/ca-water-systems-at-risk.geojson
+            frontend/public/data/layers/ca-dry-wells.geojson
+            frontend/public/data/layers/ca-wic-stores.geojson
+          key: ca-water-weekly-v1-${{ github.run_id }}
       - name: Refresh OpenStreetMap places (daily, and on manual runs)
         if: needs.plan.outputs.daily == 'true'
         working-directory: backend

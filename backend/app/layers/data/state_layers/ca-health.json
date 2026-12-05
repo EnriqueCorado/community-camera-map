@@ -1,0 +1,42 @@
+[
+ {
+  "name": "ca-heat-score",
+  "state": "CA",
+  "title": "Heat health score, 7 days (California)",
+  "title_es": "Puntaje de calor y salud, 7 días (California)",
+  "description": "CalHeatScore from the state (OEHHA): how much today's and the next 6 days' forecast heat is expected to affect people's health in each ZIP code, from 0 (low) to 4 (severe). Scores are relative to what is normal for each place. Updated daily.",
+  "description_es": "CalHeatScore del estado (OEHHA): cuánto se espera que el calor pronosticado para hoy y los próximos 6 días afecte la salud de las personas en cada código postal, de 0 (bajo) a 4 (severo). Los puntajes se comparan con lo normal para cada lugar. Se actualiza a diario.",
+  "group": "weather",
+  "category": "info",
+  "source": "California Office of Environmental Health Hazard Assessment (OEHHA), CalHeatScore live data by ZIP code (calheatscore.calepa.ca.gov)",
+  "view": {
+   "url": "https://services1.arcgis.com/PCHfdHz4GlDNAhBb/arcgis/rest/services/CalHeatScore_Live_Data_for_API_Use/FeatureServer/0",
+   "fields": {
+    "ZIP_CODE": "zip",
+    "DATE": "date",
+    "CHS_Day_0": "today",
+    "CHS_Day_1": "day_1",
+    "CHS_Day_2": "day_2",
+    "CHS_Day_3": "day_3",
+    "CHS_Day_4": "day_4",
+    "CHS_Day_5": "day_5",
+    "CHS_Day_6": "day_6"
+   },
+   "geometry": "polygon",
+   "min_zoom": 7,
+   "max_features": 2000,
+   "refresh_s": 21600
+  },
+  "verified": {
+   "date": "2026-12-04",
+   "cors": true,
+   "bbox": [
+    -121.1,
+    37.55,
+    -120.9,
+    37.7
+   ],
+   "features_in_probe": 12
+  }
+ }
+]

@@ -254,6 +254,31 @@ export const FLYERS: readonly Flyer[] = [
       },
     },
   },
+  {
+    id: "water",
+    to: { tool: "water" },
+    layout: "page",
+    side: {
+      en: {
+        headline: "Is your water safe to drink?",
+        bullets: [
+          "Find your water system and its test results.",
+          "Boil water or do not drink notice? Know what each one means.",
+          "Private well? Ask about free well testing in Stanislaus County.",
+          "Babies under 6 months are most at risk from nitrate in well water.",
+        ],
+      },
+      es: {
+        headline: "¿Es segura su agua para tomar?",
+        bullets: [
+          "Encuentre su sistema de agua y sus resultados de pruebas.",
+          "¿Aviso de hervir el agua o de no tomarla? Sepa qué quiere decir cada uno.",
+          "¿Pozo privado? Pregunte por las pruebas gratis del pozo en el condado de Stanislaus.",
+          "Los bebés de menos de 6 meses corren más riesgo por el nitrato en el agua de pozo.",
+        ],
+      },
+    },
+  },
 ];
 
 /** Shared flyer wording (both languages appear on every flyer). */

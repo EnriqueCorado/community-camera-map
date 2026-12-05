@@ -651,6 +651,19 @@ const en = {
   kindWorkers: "Workers & wages",
   kindCourt: "Court self-help",
   kindConsumer: "Debt & consumer",
+  // California water, heat score and WIC layers (backend national/ca_water.py, state_layers/ca-health.json)
+  rowZip: "ZIP code",
+  rowHeatToday: "Heat score today",
+  rowHeatNext6: "Next 6 days",
+  rowContaminants: "Over the limit",
+  rowFailingSince: "Failing since",
+  rowWaterSystemId: "Water system no.",
+  rowDryReports: "Dry well reports (3 years)",
+  rowLatestYear: "Latest report",
+  noteSaferRisk: "A risk rating is not a test of your tap water. Ask your water system for its latest test results, or see Free help: Is my water safe?",
+  noteDryWells: "Reporting is voluntary: many dry wells are never reported.",
+  noteHeatScore: "0 low, 1 mild, 2 moderate, 3 high, 4 severe, compared with what is normal here.",
+  noteWicCall: "Call the store to check before you go.",
 } as const;
 
 export type Key = keyof typeof en;
@@ -1302,6 +1315,18 @@ const es: Record<Key, string> = {
   kindWorkers: "Trabajo y salarios",
   kindCourt: "Autoayuda en la corte",
   kindConsumer: "Deudas y consumo",
+  rowZip: "Código postal",
+  rowHeatToday: "Puntaje de calor hoy",
+  rowHeatNext6: "Próximos 6 días",
+  rowContaminants: "Sobre el límite",
+  rowFailingSince: "Falla desde",
+  rowWaterSystemId: "Núm. del sistema de agua",
+  rowDryReports: "Reportes de pozos secos (3 años)",
+  rowLatestYear: "Último reporte",
+  noteSaferRisk: "Un nivel de riesgo no es una prueba del agua de su llave. Pida a su sistema de agua sus resultados más recientes, o vea Ayuda gratis: ¿Es segura mi agua?",
+  noteDryWells: "Reportar es voluntario: muchos pozos secos nunca se reportan.",
+  noteHeatScore: "0 bajo, 1 leve, 2 moderado, 3 alto, 4 severo, comparado con lo normal aquí.",
+  noteWicCall: "Llame a la tienda para confirmar antes de ir.",
 };
 
 const DICTS: Record<Lang, Record<Key, string>> = { en, es };

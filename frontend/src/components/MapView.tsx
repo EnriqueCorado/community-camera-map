@@ -42,7 +42,7 @@ import type { LegalKind, LegalOffice } from "../help/legal-dir";
 import type { HelpTarget } from "../help/target";
 import {
   CAM, ALPR_CLUSTER, VENDOR_COLORS, OVERLAY_COLOR, CENSUS_STOPS, ENVIRO_STOPS, CENSUS_FIELD, PCT_STOPS,
-  HEALTH_STOPS, metricStops, fmtMetric, classesColor, DROUGHT_COLORS, RESERVOIR_STOPS, VOTING_COLORS, OUTAGE_COLORS, WVAL_COLORS, WVAL_KEYS,
+  HEALTH_STOPS, metricStops, fmtMetric, classesColor, classLabel, DROUGHT_COLORS, RESERVOIR_STOPS, VOTING_COLORS, OUTAGE_COLORS, WVAL_COLORS, WVAL_KEYS,
   GROUNDWATER_STOPS, GAUGE_COLORS, FIREWX_COLORS, GAUGE_KEYS, GAUGE_OTHER, FIREWX_KEYS, STORM_KINDS, VOLCANO_COLORS, VOLCANO_KEYS, VOLCANO_ALERT_KEYS, DEV_STAGES,
 } from "../colors";
 
@@ -2031,8 +2031,10 @@ const ROAD_IMPACT_KEYS: Record<string, Key> = {
 };
 
 type InfoRow = [Parameters<TFn>[0], string];
-/** Simple layers: which properties to show, in order. "_today" = today's hours. */
-const INFO_FIELDS: Record<string, { rows: InfoRow[]; titleFrom?: string; link?: Parameters<TFn>[0] }> = {
+/** Simple layers: which properties to show, in order. "_today" = today's hours;
+ *  "~prop" = the value's legend label from the layer's classes ("2" -> "2 Moderate");
+ *  "_heat_week" = CalHeatScore's next 6 days. `note`: a fixed line at the end. */
+const INFO_FIELDS: Record<string, { rows: InfoRow[]; titleFrom?: string; link?: Parameters<TFn>[0]; note?: Parameters<TFn>[0] }> = {
   "cooling-centers": { rows: [["rowType", "kind"], ["rowStatus", "status"], ["rowHoursToday", "_today"], ["rowAddress", "address"], ["rowCity", "city"], ["rowPhone", "phone"]] },
   sandbags: { titleFrom: "city", rows: [["rowAddress", "address"], ["rowNotes", "notes"], ["rowPhone", "phone"]] },
   shelters: { rows: [["rowAddress", "address"], ["rowCity", "city"]] },
@@ -2079,6 +2081,14 @@ const INFO_FIELDS: Record<string, { rows: InfoRow[]; titleFrom?: string; link?: 
   "truck-parking": { rows: [["rowRoad", "highway"], ["rowMilepost", "milepost"], ["rowCity", "city"], ["rowState", "state"], ["rowSpaces", "#spaces"]] },
   "poor-bridges": { titleFrom: "road", rows: [["rowCrosses", "crosses"], ["rowBuilt", "built"], ["rowDailyTraffic", "#daily_traffic"], ["rowLowestRating", "lowest_rating"], ["rowDeck", "deck"], ["rowSuperstructure", "superstructure"], ["rowSubstructure", "substructure"], ["rowStructure", "structure"]] },
   ports: { rows: [["rowRank", "rank"], ["rowTons", "#tons"], ["rowImports", "#imports"], ["rowExports", "#exports"]] },
+  // California water, heat score and WIC (backend national/ca_water.py, state_layers/ca-health.json).
+  "ca-water-systems-at-risk": {
+    rows: [["rowStatus", "~status"], ["rowType", "kind"], ["rowCounty", "county"], ["rowPeopleServed", "#population"], ["rowContaminants", "contaminants"], ["rowFailingSince", "failing_since"], ["rowWaterSystemId", "pwsid"]],
+    note: "noteSaferRisk",
+  },
+  "ca-dry-wells": { rows: [["rowCounty", "county"], ["rowDryReports", "#reports"], ["rowLatestYear", "latest"]], note: "noteDryWells" },
+  "ca-wic-stores": { rows: [["rowAddress", "address"], ["rowCity", "city"], ["rowZip", "zip"]], note: "noteWicCall" },
+  "ca-heat-score": { titleFrom: "zip", rows: [["rowHeatToday", "~today"], ["rowHeatNext6", "_heat_week"], ["rowAsOf", "date"]], note: "noteHeatScore" },
 };
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
@@ -2771,6 +2781,10 @@ function overlayPopup(info: LayerInfo, p: Record<string, unknown>, i18n: I18nSta
       const value = (prop: string) =>
         prop === "_today"
           ? str(p[DAY_KEYS[new Date().getDay()]!])
+          : prop === "_heat_week"
+            ? [1, 2, 3, 4, 5, 6].map((d) => raw(p[`day_${d}`])).filter(Boolean).join(" · ")
+          : prop.startsWith("~")
+            ? classLabel(info.classes, p[prop.slice(1)], lang)
           : prop.startsWith("#")
             ? fmt(p[prop.slice(1)])
             : p[prop] === "yes" || p[prop] === "no"
@@ -2779,7 +2793,10 @@ function overlayPopup(info: LayerInfo, p: Record<string, unknown>, i18n: I18nSta
       return {
         ...base,
         title: str(p[spec.titleFrom ?? "name"]) || kind,
-        rows: spec.rows.map(([k, prop]) => [t(k), value(prop)] as [string, string]),
+        rows: [
+          ...spec.rows.map(([k, prop]) => [t(k), value(prop)] as [string, string]),
+          ...(spec.note ? [[t("rowNote"), t(spec.note)] as [string, string]] : []),
+        ],
         link: spec.link && p.page ? { href: String(p.page), label: t(spec.link) } : undefined,
       };
     }
