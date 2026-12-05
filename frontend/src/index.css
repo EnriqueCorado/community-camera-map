@@ -12,6 +12,24 @@
   --danger: #ff7b72; /* 6.8:1 on --panel */
   --radius: 10px;
   --sidebar-w: 340px;
+  /* Shared scale: spacing, corners, depth, motion. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --radius-sm: 6px;
+  --radius-lg: 16px;
+  --hover: rgba(255, 255, 255, 0.06);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 6px 20px rgba(0, 0, 0, 0.35);
+  --shadow-3: 0 18px 50px rgba(0, 0, 0, 0.5);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 280ms;
+  --skel: #222b36;
+  --skel-hi: #2c3643;
   color-scheme: dark;
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -31,6 +49,12 @@
     --marker: #0f9d63;
     --marker-active: #e08a00;
     --danger: #b42318; /* 6.6:1 on white */
+    --hover: rgba(16, 32, 48, 0.05);
+    --shadow-1: 0 1px 2px rgba(16, 32, 48, 0.08);
+    --shadow-2: 0 6px 20px rgba(16, 32, 48, 0.14);
+    --shadow-3: 0 18px 50px rgba(16, 32, 48, 0.22);
+    --skel: #e2e7ec;
+    --skel-hi: #f1f4f7;
     color-scheme: light;
   }
 }
@@ -47,6 +71,12 @@
   --marker: #0f9d63;
   --marker-active: #e08a00;
   --danger: #b42318; /* 6.6:1 on white */
+  --hover: rgba(16, 32, 48, 0.05);
+  --shadow-1: 0 1px 2px rgba(16, 32, 48, 0.08);
+  --shadow-2: 0 6px 20px rgba(16, 32, 48, 0.14);
+  --shadow-3: 0 18px 50px rgba(16, 32, 48, 0.22);
+  --skel: #e2e7ec;
+  --skel-hi: #f1f4f7;
   color-scheme: light;
 }
 
@@ -102,7 +132,8 @@ body:has(.app) {
   scrollbar-gutter: stable;
   /* Keep keyboard-focused controls clear of the sticky header (its measured
      height; Sidebar.tsx sets --head-h, since the header wraps with its text). */
-  scroll-padding-top: calc(var(--head-h, 120px) + 8px);
+  /* (+ a pinned layer-group name, ~26px) */
+  scroll-padding-top: calc(var(--head-h, 120px) + 34px);
 }
 
 /* Title, language and About stay in view while the panels scroll. */
@@ -157,10 +188,16 @@ body:has(.app) {
   outline-offset: 2px;
 }
 
+.sidebar__meta .linkbtn {
+  flex: none;
+  white-space: nowrap;
+}
+
 .sidebar__asof {
   font-size: 11px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+  text-align: right;
 }
 
 .about {
@@ -177,8 +214,8 @@ body:has(.app) {
 .about__card {
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.5);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
   width: min(620px, 100%);
   max-height: min(86vh, 100%); /* fit the stage (half-height on phones) */
   display: flex;
@@ -217,6 +254,10 @@ body:has(.app) {
   font-size: 14px;
   line-height: 1.55;
   max-width: 62ch;
+}
+
+.about__body a {
+  color: var(--accent);
 }
 
 .about__body ul {
@@ -342,20 +383,43 @@ body:has(.app) {
 
 .search {
   width: 100%;
+  min-height: 40px;
   padding: 9px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius);
   border: 1px solid var(--line);
   background: var(--panel-2);
   color: var(--ink);
+  font: inherit;
   font-size: 14px;
+  transition: border-color var(--dur-1) ease, background-color var(--dur-1) ease;
+}
+
+.search:hover {
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--line));
+}
+
+.search:focus {
+  border-color: var(--accent);
+  background: var(--panel);
 }
 
 .toggle {
   display: flex;
   align-items: center;
   gap: 9px;
+  min-height: 32px;
+  /* The whole row is the target: a soft highlight that bleeds into the gutter. */
+  margin: -2px -6px;
+  padding: 3px 6px;
+  border-radius: 8px;
   font-size: 13.5px;
+  line-height: 1.35;
   cursor: pointer;
+  transition: background-color var(--dur-1) ease;
+}
+
+.toggle:hover:not(.toggle--disabled) {
+  background: var(--hover);
 }
 
 .toggle--sm {
@@ -365,8 +429,10 @@ body:has(.app) {
 
 .toggle input {
   accent-color: var(--accent);
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  flex: none;
   cursor: pointer;
 }
 
@@ -422,23 +488,29 @@ body:has(.app) {
 .layerrow .toggle {
   flex: 1;
   min-width: 0;
+  margin-right: 0;
 }
 
 .dl {
   flex: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
   background: var(--panel-2);
   border: 1px solid var(--line);
   color: var(--muted);
-  border-radius: 6px;
-  width: 26px;
-  height: 26px;
+  border-radius: 8px;
+  width: 28px;
+  height: 28px;
   cursor: pointer;
   font-size: 13px;
   line-height: 1;
+  transition: background-color var(--dur-1) ease, border-color var(--dur-1) ease, color var(--dur-1) ease;
 }
 
 .dl:hover {
   color: var(--ink);
+  border-color: var(--accent);
 }
 
 .dl--info {
@@ -530,16 +602,39 @@ body:has(.app) {
 }
 
 .chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
   border: 1px solid var(--line);
   background: transparent;
   color: var(--muted);
-  padding: 4px 10px;
+  padding: 4px 12px;
   border-radius: 999px;
-  font-size: 12px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.2;
   cursor: pointer;
+  transition: background-color var(--dur-1) ease, border-color var(--dur-1) ease, color var(--dur-1) ease,
+    transform var(--dur-1) ease;
 }
 
-.chip--on {
+.chip:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.chip--on,
+.chip--on:hover:not(:disabled) {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
@@ -562,13 +657,15 @@ body:has(.app) {
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius);
   padding: 9px 11px;
   cursor: pointer;
   color: inherit;
+  font: inherit;
   display: flex;
   flex-direction: column;
   gap: 3px;
+  transition: background-color var(--dur-1) ease, border-color var(--dur-1) ease;
 }
 
 .camlist__item:hover {
@@ -686,16 +783,23 @@ body:has(.app) {
 .helpbtn {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
   border: 1px solid var(--accent);
+  background: var(--panel-2);
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--ink);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  box-shadow: var(--shadow-1);
+  transition: background-color var(--dur-1) ease, transform var(--dur-1) ease;
+}
+
+.helpbtn:active {
+  transform: scale(0.99);
 }
 
 .helpbtn:hover {
@@ -736,8 +840,8 @@ body:has(.app) {
   width: min(420px, calc(100% - 32px));
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-3);
   /* The page doesn't scroll, so a short stage must not clip the drawer. */
   max-height: calc(100% - 32px);
   overflow-y: auto;
@@ -769,11 +873,16 @@ body:has(.app) {
   background: var(--panel-2);
   border: 1px solid var(--line);
   color: var(--ink);
-  border-radius: 7px;
-  width: 30px;
-  height: 30px;
+  border-radius: 8px;
+  width: 32px;
+  height: 32px;
   cursor: pointer;
   flex: none;
+  transition: border-color var(--dur-1) ease;
+}
+
+.detail__close:hover {
+  border-color: var(--accent);
 }
 
 .player {
@@ -954,10 +1063,11 @@ body:has(.app) {
 }
 
 .iconbtn {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
+  padding: 0;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--panel-2);
@@ -965,6 +1075,7 @@ body:has(.app) {
   font-size: 16px;
   line-height: 1;
   cursor: pointer;
+  transition: border-color var(--dur-1) ease, transform var(--dur-2) var(--ease);
 }
 .iconbtn:hover {
   border-color: var(--accent);
@@ -1032,7 +1143,7 @@ body:has(.app) {
   font: inherit;
   font-size: 14px;
   font-weight: 600;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  box-shadow: var(--shadow-2);
   cursor: pointer;
 }
 .panel-show:hover {
@@ -1041,14 +1152,17 @@ body:has(.app) {
 
 .langbtn {
   flex: none;
+  min-height: 32px;
   background: var(--panel-2);
   border: 1px solid var(--line);
   color: var(--ink);
   border-radius: 999px;
-  padding: 4px 10px;
-  font-size: 12px;
+  padding: 4px 12px;
+  font: inherit;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
+  transition: border-color var(--dur-1) ease;
 }
 
 .langbtn:hover {
@@ -1096,8 +1210,8 @@ fieldset.subfilter {
   background: var(--panel);
   color: var(--ink);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  border-radius: 14px;
+  box-shadow: var(--shadow-3);
   padding: 12px 42px 12px 14px; /* right padding clears the close button */
   min-width: 210px;
   font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -1382,21 +1496,32 @@ fieldset.subfilter {
 .layergroup {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 4px;
+  gap: 6px;
 }
 
 .layergroup + .layergroup {
-  margin-top: 6px;
-  padding-top: 10px;
-  border-top: 1px dashed var(--line);
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
 }
 
+/* Group names stay pinned under the panel header while their layers scroll
+   by (each only within its own group). */
 .layergroup__title {
-  margin: 0;
+  position: sticky;
+  top: var(--head-h, 0px);
+  z-index: 1;
+  margin: 0 -16px;
+  padding: 6px 16px 4px;
+  background: var(--panel);
   font-size: 11.5px;
   font-weight: 650;
   color: var(--muted);
+}
+
+:root[data-text="large"] .layergroup__title {
+  /* The sidebar is zoomed in this mode, and browsers disagree on whether the
+     measured --head-h includes the zoom: don't pin rather than pin wrong. */
+  position: static;
 }
 
 /* Layer-search matches in states off screen (buttons styled like camera results). */
@@ -1438,9 +1563,6 @@ fieldset.subfilter {
   box-shadow: 0 2px 8px rgb(0 0 0 / 30%); font-weight: 600; max-width: calc(100% - 32px);
 }
 .historybanner .chip { background: #fff; color: #1e3a8a; }
-@media (max-width: 560px) {
-  .historybanner { top: 60px; } /* clear of the "Layers & search" button */
-}
 
 /* "Or go to a state" picker under the jump chips. */
 .statejump {
@@ -1464,5 +1586,328 @@ fieldset.subfilter {
   .helpbtn {
     outline: 2px solid Highlight;
     outline-offset: 1px;
+  }
+}
+
+/* ---------- Focus: one visible ring for every control ---------- */
+/* Zero specificity, so any control's own focus style still wins. */
+:where(.app, .screen) :where(a[href], button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- Motion (all of it is switched off by prefers-reduced-motion above) ---------- */
+/* Content enters by moving, never by fading: text stays full contrast in every
+   frame (automated contrast checks, and readers, may look mid-animation). */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    transform: translateY(14px) scale(0.98);
+  }
+}
+
+@keyframes slide-in-right {
+  from {
+    transform: translateX(24px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: translateY(6px) scale(0.94);
+  }
+}
+
+@keyframes section-in {
+  from {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    background-color: transparent;
+  }
+}
+
+.about {
+  animation: backdrop-in var(--dur-2) ease-out;
+}
+
+.about__card {
+  animation: rise-in var(--dur-3) var(--ease);
+}
+
+.detail {
+  animation: slide-in-right var(--dur-3) var(--ease);
+}
+
+/* Map popups: a short pop from their anchor point. */
+.scm-popup .maplibregl-popup-content {
+  animation: pop-in 180ms var(--ease);
+}
+.scm-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-content,
+.scm-popup.maplibregl-popup-anchor-bottom-left .maplibregl-popup-content,
+.scm-popup.maplibregl-popup-anchor-bottom-right .maplibregl-popup-content {
+  transform-origin: 50% 100%;
+}
+
+/* A section the viewer just opened, and a layer's "About" note. */
+.panel__body--in,
+.layerabout {
+  animation: section-in var(--dur-2) var(--ease);
+}
+
+.iconbtn:hover,
+.langbtn:hover,
+.panel-show:hover {
+  border-color: var(--accent);
+}
+
+.camlist__item:active,
+.iconbtn:active {
+  transform: scale(0.98);
+}
+
+/* ---------- Loading: placeholders instead of blank space ---------- */
+@keyframes skel-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+.skel {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: var(--skel);
+  background-image: linear-gradient(90deg, var(--skel) 30%, var(--skel-hi) 50%, var(--skel) 70%);
+  background-size: 300% 100%;
+  animation: skel-shimmer 1.6s ease-in-out infinite;
+}
+
+.skel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skel-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+}
+
+.skel-row .skel:first-child {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  flex: none;
+}
+
+.camlist .skel-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 9px 11px;
+}
+
+.camlist .skel-row .skel:first-child {
+  width: 60%;
+  height: 12px;
+  border-radius: 6px;
+}
+
+/* App start (before the camera index arrives): a quiet spinner, shown only
+   if loading takes a moment, so fast loads don't flash it. */
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.screen[role="status"] {
+  gap: 14px;
+  animation: fade-in var(--dur-2) ease-out 150ms both;
+}
+
+.screen[role="status"]::before {
+  content: "";
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  animation: spin 0.9s linear infinite;
+}
+
+/* ---------- Phones: the panel is a bottom sheet ---------- */
+.sheet-grip {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    /* Rounded sheet that tucks over the map's bottom edge. */
+    margin-top: -14px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: 0;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.18);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .sidebar__head {
+    padding-top: 0;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  }
+  /* Drag the grip down (or tap it) to put the sheet away. It stays at the
+     top of the sheet while the content scrolls. */
+  .sheet-grip {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--panel);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: none;
+    height: 24px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .sheet-grip::before {
+    content: "";
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--muted);
+    opacity: 0.55;
+  }
+  .sidebar--dragging {
+    transition: none !important;
+  }
+  /* The hide button points down, the way the sheet goes. */
+  #panel-hide span {
+    display: inline-block;
+    transform: rotate(-90deg);
+  }
+  /* Keep the map's attribution and controls clear of the sheet's edge. */
+  .app:not(.app--panel-closed) .maplibregl-ctrl-bottom-left,
+  .app:not(.app--panel-closed) .maplibregl-ctrl-bottom-right {
+    bottom: 14px;
+  }
+  /* Pinned group names: the phone header scrolls away (all but the grip). */
+  .layergroup__title {
+    top: 24px;
+  }
+  .sidebar {
+    scroll-padding-top: 58px; /* grip + a pinned group name */
+  }
+  /* Clear of the map's zoom buttons now that "Layers & search" sits at the bottom. */
+  .historybanner {
+    max-width: calc(100% - 140px);
+  }
+  .detail {
+    animation-name: rise-in;
+  }
+  /* With the sheet away: one big, thumb-reach button to bring it back,
+     above the map attribution and the home indicator. */
+  .panel-show {
+    top: auto;
+    bottom: calc(46px + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    margin-inline: auto;
+    width: max-content;
+    max-width: calc(100% - 32px);
+    min-height: 48px;
+    padding: 12px 22px;
+    font-size: 15px;
+    animation-name: panel-show-up;
+  }
+}
+
+@keyframes panel-show-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Notched phones in landscape: keep everything inside the safe area. */
+.app {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ---------- Touch screens: targets at least 44px ---------- */
+@media (pointer: coarse) {
+  .chip,
+  .langbtn,
+  .search,
+  .statejump select,
+  .popup__action {
+    min-height: 44px;
+  }
+  .chip {
+    padding-inline: 14px;
+  }
+  .iconbtn,
+  .detail__close,
+  .dl {
+    width: 44px;
+    height: 44px;
+  }
+  .toggle {
+    min-height: 44px;
+  }
+  .toggle--sm {
+    min-height: 40px;
+  }
+  .layergroup {
+    gap: 2px;
+  }
+  .camlist__item {
+    min-height: 48px;
+    justify-content: center;
+  }
+  .panel__toggle {
+    min-height: 44px;
+    margin: -10px 0;
+  }
+  .sidebar__meta .linkbtn {
+    min-height: 44px;
+  }
+  .sidebar__meta {
+    margin-top: 2px;
+  }
+  .maplibregl-ctrl-group button {
+    width: 44px;
+    height: 44px;
+  }
+  .scm-popup .maplibregl-popup-content {
+    padding-right: 54px;
+  }
+  .scm-popup .maplibregl-popup-close-button {
+    top: 4px;
+    right: 4px;
+    width: 44px;
+    height: 44px;
   }
 }

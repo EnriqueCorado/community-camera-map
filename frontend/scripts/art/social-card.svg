@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- Source of public/social-card.png (1200x630, the link preview image).
+       Re-render with scripts/art/render.cjs. Keep text within the left 700px. -->
+  <rect width="1200" height="630" fill="#0f1419"/>
+  <!-- Map card -->
+  <g>
+    <rect x="790" y="60" width="350" height="510" rx="28" fill="#f2efe9"/>
+    <clipPath id="card"><rect x="790" y="60" width="350" height="510" rx="28"/></clipPath>
+    <g clip-path="url(#card)">
+      <path d="M790 400 C 860 380, 900 300, 990 290 S 1110 240, 1140 180 L1140 570 L790 570 Z" fill="#dfe9d6"/>
+      <path d="M790 170 C 880 190, 950 140, 1140 120" stroke="#f3c88a" stroke-width="7" fill="none"/>
+      <path d="M840 60 C 860 200, 930 330, 900 570" stroke="#f3c88a" stroke-width="7" fill="none"/>
+      <path d="M790 470 C 900 450, 1020 500, 1140 430" stroke="#ffffff" stroke-width="5" fill="none"/>
+      <path d="M1040 60 C 1010 220, 1080 380, 1050 570" stroke="#ffffff" stroke-width="5" fill="none"/>
+      <path d="M790 300 L 1140 330" stroke="#ffffff" stroke-width="4" fill="none"/>
+      <path d="M760 560 C 820 520, 870 560, 940 520" stroke="#9cc3e8" stroke-width="10" fill="none"/>
+      <g fill="#35c08b" stroke="#ffffff" stroke-width="4">
+        <circle cx="905" cy="205" r="34"/>
+        <circle cx="1020" cy="150" r="22"/>
+        <circle cx="1075" cy="300" r="28"/>
+        <circle cx="880" cy="380" r="18"/>
+        <circle cx="990" cy="430" r="40"/>
+        <circle cx="1090" cy="505" r="14"/>
+        <circle cx="835" cy="275" r="11"/>
+        <circle cx="960" cy="330" r="10"/>
+      </g>
+      <g fill="#0b2a1c" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-weight="800" text-anchor="middle">
+        <text x="905" y="215" font-size="28">88</text>
+        <text x="1075" y="309" font-size="24">36</text>
+        <text x="990" y="441" font-size="30">210</text>
+        <text x="1020" y="158" font-size="20">13</text>
+      </g>
+      <g transform="translate(1080 420) scale(1.6) translate(-32 -55)">
+        <path d="M32 9C22.6 9 15 16.4 15 25.6 15 38 32 55 32 55s17-17 17-29.4C49 16.4 41.4 9 32 9z" fill="#ffd23f" stroke="#0f1419" stroke-width="2.5"/>
+        <circle cx="32" cy="25.5" r="7" fill="#0f1419"/>
+      </g>
+    </g>
+  </g>
+  <!-- Text -->
+  <g font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <rect x="80" y="74" width="232" height="44" rx="22" fill="#163a2b"/>
+    <text x="196" y="104" font-size="22" font-weight="700" fill="#35c08b" text-anchor="middle" letter-spacing="2">FREE · GRATIS</text>
+    <text x="78" y="212" font-size="80" font-weight="800" fill="#e7edf3" letter-spacing="-1.5">Community</text>
+    <text x="78" y="298" font-size="80" font-weight="800" fill="#35c08b" letter-spacing="-1.5">Camera Map</text>
+    <text x="80" y="358" font-size="38" font-weight="600" fill="#c3ccd6">Mapa comunitario de cámaras</text>
+    <text x="80" y="428" font-size="25" fill="#e7edf3">Traffic cameras, plate readers, hazards and</text>
+    <text x="80" y="462" font-size="25" fill="#e7edf3">community services, in English and Spanish.</text>
+    <text x="80" y="508" font-size="25" fill="#aeb9c5">Cámaras de tráfico, lectores de placas, riesgos</text>
+    <text x="80" y="542" font-size="25" fill="#aeb9c5">y servicios comunitarios, en inglés y español.</text>
+  </g>
+</svg>

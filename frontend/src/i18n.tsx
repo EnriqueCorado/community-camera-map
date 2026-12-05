@@ -8,6 +8,7 @@ export const LANGS: Lang[] = ["en", "es"];
 
 const en = {
   loading: "Loading cameras…",
+  loadingLayers: "Loading layers…",
   apiError: "Couldn’t reach the API.",
   apiHint: "Is the backend running on port 8000?",
   skipToSearch: "Skip to camera search",
@@ -653,6 +654,7 @@ export type Key = keyof typeof en;
 
 const es: Record<Key, string> = {
   loading: "Cargando cámaras…",
+  loadingLayers: "Cargando capas…",
   apiError: "No se pudo conectar con la API.",
   apiHint: "¿Está corriendo el backend en el puerto 8000?",
   skipToSearch: "Ir a la búsqueda de cámaras",
