@@ -243,9 +243,9 @@ export const RIGHTS_FACTS = {
     },
     {
       id: "law-masks-id",
-      cite: "News reports (LAist; NBC Los Angeles; Courthouse News, Bloomberg Government via search)",
-      en: "News reports say that, as of October 2026, courts have largely blocked California's 2025 laws on masks (SB 627) and officer ID (SB 805) for federal agents. The cases are still going on. Federal agents may still wear masks, and they might not identify themselves.",
-      es: "Según noticias, en octubre de 2026 las cortes han bloqueado en gran parte, para los agentes federales, las leyes de California de 2025 sobre máscaras (SB 627) e identificación (SB 805). Los casos siguen en curso. Los agentes federales todavía pueden usar máscara, y es posible que no se identifiquen.",
+      cite: "U.S. v. California, C.D. Cal. No. 2:25-cv-10999, order of Nov. 17, 2026",
+      en: "On November 17, 2026, with California's agreement, a federal court permanently barred the state from enforcing its 2025 laws on masks (SB 627) and officer ID (SB 805) against federal agents. Federal agents may still wear masks, and they might not identify themselves.",
+      es: "El 17 de noviembre de 2026, con el acuerdo de California, una corte federal prohibió de forma permanente que el estado aplique a los agentes federales sus leyes de 2025 sobre máscaras (SB 627) e identificación (SB 805). Los agentes federales todavía pueden usar máscara, y es posible que no se identifiquen.",
     },
     {
       id: "law-ab450",
@@ -350,7 +350,7 @@ export const RIGHTS_SOURCES: SourceRef[] = [
   { label: "Cal DOJ, AB 495 Bulletin (Family Preparedness Plan Act of 2025)", url: "https://oag.ca.gov/system/files/media/ab-495-bulletin.pdf" },
   { label: "California Attorney General (Cal DOJ)", url: "https://oag.ca.gov/system/files/media/appendix-g-know-your-educational-rights-english.pdf" },
   { label: "Cal DOJ, SB 81 Bulletin (October 2025)", url: "https://oag.ca.gov/system/files/attachments/press-docs/SB%2081%20Bulletin%20-%20October%202025.pdf" },
-  { label: "News reports (LAist; NBC Los Angeles; Courthouse News, Bloomberg Government via search)", url: "https://laist.com/news/judge-temporarily-blocks-california-ban-on-masked-federal-immigration-agents" },
+  { label: "U.S. v. California, C.D. Cal. No. 2:25-cv-10999, order of Nov. 17, 2026", url: "https://www.justice.gov/opa/media/1473341/dl?inline=" },
   { label: "California Attorney General + Labor Commissioner", url: "https://oag.ca.gov/system/files/media/ab450-faqs.pdf" },
   { label: "Cal DOJ Consumer Alert 'Protect Yourself from Immigration Scams' (EN/ES)", url: "https://oag.ca.gov/system/files/attachments/press-docs/Protect%20Yourself%20from%20Immigration%20Scams%5B62%5D.pdf" },
   { label: "FTC Consumer Alert 'Scammers impersonate US immigration officers', July 14, 2022", url: "https://consumer.ftc.gov/consumer-alerts/2022/07/scammers-impersonate-us-immigration-officers" },

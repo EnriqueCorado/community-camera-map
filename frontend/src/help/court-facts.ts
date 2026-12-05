@@ -10,16 +10,22 @@
 // ~/dev/outreach-help-2026-10/research/court.{json,md}.
 //
 // RE-CHECK MONTHLY (upkeep.ts tracks COURT_RECHECK): the courthouse-arrest case
-// (Pablo Sequen v. Albarran, N.D. Cal. 25-cv-06487-PCP, on appeal), the
+// (Pablo Sequen v. Albarran, N.D. Cal. 25-cv-06487-PCP, on appeal as 9th Cir.
+// No. 26-4310; no appellate stay on the district docket as of Nov. 24, 2026), the
 // expedited removal cases (Make the Road New York v. Mullin, D.C. Cir. No.
-// 25-5320, rehearing petition of July 27, 2026; CHIRLA v. Mullin, parolees), any
+// 25-5320, rehearing en banc denied Nov. 30, 2026; back in the district court,
+// D.D.C. 1:25-cv-00190; CHIRLA v. Mullin, parolees), any
 // further changes to the Bay Area courts, and EOIR's interpreter policy.
+// Monthly re-check done 2026-12-02 (COURT_CHECKED, the yearly full re-read,
+// stays 2026-10-23): EOIR operational status, Concord (updated Nov. 30, 2026)
+// and Sacramento (Nov. 20, 2026) pages, EOIR notices list, Practice Manual
+// ch. 3.10, both case dockets.
 import type { Fact } from "./facts";
 import type { SourceRef } from "../components/help/ui";
 import type { Bilingual } from "./letter-types";
 
 export const COURT_CHECKED = "2026-10-23";
-export const COURT_RECHECK = "2026-11-23";
+export const COURT_RECHECK = "2027-01-02";
 
 /** EOIR's automated case line (phone and the "Check your case" helper). */
 export const EOIR_PHONE = "1-800-898-7180";
@@ -127,9 +133,9 @@ export const COURT_FACTS = {
   changes: [
     {
       id: "expedited",
-      cite: "ILRC, Toolkit on Expanded Expedited Removal (Feb. 2025); AILA (July 20, 2026); Make the Road NY v. Mullin, D.C. Cir. No. 25-5320 (ACLU-DC); CHIRLA v. Mullin (Justice Action Center)",
-      en: "In January 2025, the government expanded “expedited removal” (deportation without a hearing before a judge) to some people anywhere in the U.S. who entered without being inspected and can’t show they have been here at least two years. Courts blocked this from August 2025 until July 17, 2026, when a federal appeals court let it take effect; the challengers asked the full court to rehear the case on July 27, 2026. Since August 2026, the government can also use it again for some people who were paroled into the U.S., for example at a port of entry or through CHNV, according to the lawyers in that case. People admitted with a visa usually get a hearing before a judge, according to ILRC. Rulings can change: if you aren’t sure which group you are in, talk to a lawyer or accredited representative.",
-      es: "En enero de 2025, el gobierno amplió la “deportación acelerada” (expedited removal: deportación sin audiencia ante un juez) a algunas personas en cualquier parte del país que entraron sin ser inspeccionadas y no pueden demostrar que llevan al menos dos años aquí. Las cortes bloquearon esto desde agosto de 2025 hasta el 17 de julio de 2026, cuando una corte federal de apelaciones permitió que entrara en vigor; los demandantes pidieron el 27 de julio de 2026 que el tribunal completo revise el caso. Desde agosto de 2026, el gobierno también puede volver a usarla con algunas personas que entraron con permiso temporal (parole), por ejemplo en un puerto de entrada o por CHNV, según los abogados de ese caso. Según ILRC, las personas admitidas con visa normalmente tienen derecho a una audiencia ante un juez. Los fallos pueden cambiar: si no sabe en qué grupo está, hable con un abogado o un representante acreditado.",
+      cite: "ILRC, Toolkit on Expanded Expedited Removal (Feb. 2025); AILA (July 20, 2026); Make the Road NY v. Mullin, D.C. Cir. No. 25-5320 (ACLU-DC; order denying rehearing en banc, Nov. 30, 2026); CHIRLA v. Mullin (Justice Action Center)",
+      en: "In January 2025, the government expanded “expedited removal” (deportation without a hearing before a judge) to some people anywhere in the U.S. who entered without being inspected and can’t show they have been here at least two years. Courts blocked this from August 2025 until July 17, 2026, when a federal appeals court let it take effect; on November 30, 2026, the full appeals court declined to rehear the case, which goes back to the trial court. Since August 2026, the government can also use it again for some people who were paroled into the U.S., for example at a port of entry or through CHNV, according to the lawyers in that case. People admitted with a visa usually get a hearing before a judge, according to ILRC. Rulings can change: if you aren’t sure which group you are in, talk to a lawyer or accredited representative.",
+      es: "En enero de 2025, el gobierno amplió la “deportación acelerada” (expedited removal: deportación sin audiencia ante un juez) a algunas personas en cualquier parte del país que entraron sin ser inspeccionadas y no pueden demostrar que llevan al menos dos años aquí. Las cortes bloquearon esto desde agosto de 2025 hasta el 17 de julio de 2026, cuando una corte federal de apelaciones permitió que entrara en vigor; el 30 de noviembre de 2026, el tribunal de apelaciones completo se negó a revisar el caso, que regresa a la corte de primera instancia. Desde agosto de 2026, el gobierno también puede volver a usarla con algunas personas que entraron con permiso temporal (parole), por ejemplo en un puerto de entrada o por CHNV, según los abogados de ese caso. Según ILRC, las personas admitidas con visa normalmente tienen derecho a una audiencia ante un juez. Los fallos pueden cambiar: si no sabe en qué grupo está, hable con un abogado o un representante acreditado.",
     },
     {
       id: "court-arrests",
@@ -223,6 +229,7 @@ export const COURT_SOURCES: SourceRef[] = [
   { label: "ILRC: Toolkit to Assist People Facing Expanded Expedited Removal (Feb. 2025, PDF)", url: "https://www.ilrc.org/sites/default/files/2025-02/Toolkit%20to%20Assist%20People%20Facing%20Expanded%20Expedited%20Removal_1.pdf" },
   { label: "AILA: D.C. Circuit allows expansion of expedited removal (July 20, 2026)", url: "https://www.aila.org/library/d-c-circuit-allows-expansion-of-expedited-removal" },
   { label: "ACLU of D.C.: Make the Road New York v. Mullin (expedited removal case page)", url: "https://www.acludc.org/cases/make-road-ny-v-huffman/" },
+  { label: "D.C. Circuit: order denying rehearing en banc in Make the Road New York v. Mullin, No. 25-5320 (Nov. 30, 2026, PDF)", url: "https://storage.courtlistener.com/recap/gov.uscourts.cadc.42359/gov.uscourts.cadc.42359.1208913004.0.pdf" },
   { label: "Justice Action Center: CHIRLA v. Mullin (expedited removal of parolees)", url: "https://justiceactioncenter.org/case/chirla-v-noem-expedited-removal/" },
   { label: "California Attorney General: SB 580 guidance for state and local agencies (July 2026, PDF), pp. 41–42", url: "https://oag.ca.gov/system/files/media/guidance-state-local-sb580.pdf" },
   { label: "EOIR Immigration Court Practice Manual, ch. 3.10: Interpreters", url: "https://www.justice.gov/eoir/policy-manual-eoir/part-II/icpm/chapter-3-10" },

@@ -5,6 +5,10 @@
 // I-131 alert on Matter of Delcarmen-Lara), the June 5, 2026 proposed rule
 // (91 FR 34352) and, for the Texas case, the National Immigration Forum and
 // FWD.us. The research archive is ~/dev/outreach-help-2026-10/research/daca.{json,md}.
+// Re-checked 2026-12-02: uscis.gov/DACA and Form I-821D alerts, the S.D. Tex.
+// docket (CourtListener: last entry Sept. 17, 2026, no order on remand), the
+// Federal Register for RIN 1615-AC98 (proposed rule only), G-1055 edition
+// 11/30/26 (same DACA fees) and the Form I-131 advance parole alert.
 //
 // RE-CHECK MONTHLY (upkeep.ts tracks DACA_RECHECK): DACA is in court. Watch
 // for an order from Judge Hanen in Texas v. United States (S.D. Tex.
@@ -15,10 +19,10 @@ import type { Fact } from "./facts";
 import type { SourceRef } from "../components/help/ui";
 import type { Bilingual } from "./letter-types";
 
-export const DACA_CHECKED = "2026-10-22";
-export const DACA_RECHECK = "2026-11-22";
+export const DACA_CHECKED = "2026-12-02";
+export const DACA_RECHECK = "2027-01-02";
 
-/** USCIS fee schedule G-1055, edition 10/16/26, in dollars. */
+/** USCIS fee schedule G-1055, edition 11/30/26 (DACA fees unchanged since 10/16/26), in dollars. */
 export const DACA_FEES = { i821d: 85, i765Online: 470, i765Paper: 520 } as const;
 const online = DACA_FEES.i821d + DACA_FEES.i765Online;
 const paper = DACA_FEES.i821d + DACA_FEES.i765Paper;
@@ -55,9 +59,9 @@ export const DACA_FACTS = {
     },
     {
       id: "texas",
-      cite: "Texas v. United States (5th Cir., Jan. 17, 2025); National Immigration Forum; no new order found as of Oct. 22, 2026",
-      en: "In the Texas court case, the appeals court said DACA work permits can be stopped, but only in Texas, and sent the case back to the judge there. That judge has not yet issued a new order (we found none as of October 22, 2026), and renewals continue everywhere, Texas included.",
-      es: "En el caso de la corte de Texas, la corte de apelaciones dijo que se pueden detener los permisos de trabajo de DACA, pero solo en Texas, y regresó el caso al juez de allá. Ese juez todavía no ha dado una nueva orden (no encontramos ninguna al 22 de octubre de 2026), y las renovaciones siguen en todo el país, incluido Texas.",
+      cite: "Texas v. United States (5th Cir., Jan. 17, 2025); S.D. Tex. docket 1:18-cv-68; National Immigration Forum; no new order found as of Dec. 2, 2026",
+      en: "In the Texas court case, the appeals court said DACA work permits can be stopped, but only in Texas, and sent the case back to the judge there. That judge has not yet issued a new order (we found none as of December 2, 2026), and renewals continue everywhere, Texas included.",
+      es: "En el caso de la corte de Texas, la corte de apelaciones dijo que se pueden detener los permisos de trabajo de DACA, pero solo en Texas, y regresó el caso al juez de allá. Ese juez todavía no ha dado una nueva orden (no encontramos ninguna al 2 de diciembre de 2026), y las renovaciones siguen en todo el país, incluido Texas.",
     },
     {
       id: "proposed-rule",
@@ -127,7 +131,7 @@ export const DACA_FACTS = {
   fees: [
     {
       id: "fee",
-      cite: "USCIS Fee Schedule, Form G-1055 (edition 10/16/26)",
+      cite: "USCIS Fee Schedule, Form G-1055 (edition 11/30/26)",
       en: `The fee is $${online} online ($${DACA_FEES.i821d} for Form I-821D plus $${DACA_FEES.i765Online} for Form I-765), or $${paper} by mail ($${DACA_FEES.i821d} plus $${DACA_FEES.i765Paper}).`,
       es: `La cuota es de $${online} en línea ($${DACA_FEES.i821d} del formulario I-821D más $${DACA_FEES.i765Online} del formulario I-765), o de $${paper} por correo ($${DACA_FEES.i821d} más $${DACA_FEES.i765Paper}).`,
     },
