@@ -1,22 +1,29 @@
-# Stanislaus Camera Map
+# Community Camera Map
 
 **Live: https://enriquecorado.github.io/community-camera-map/** · English / Español
 
-A free, public map of the cameras and civic data around Stanislaus County,
-California, built so anyone can see what's watching the roads and what's
-happening in their neighborhood:
+A free, bilingual (English / Spanish) public map of the cameras, plate readers
+and community services around you, plus free help tools. It started in
+Stanislaus County, California, and now covers the whole United States. It is a
+static website: no accounts, no ads, no tracking, and it works on older phones
+and slow connections.
 
-- **Public cameras:** ~15,800 public cameras nationwide: ~3,400 Caltrans
-  cameras statewide plus 15 other state DOTs, USGS volcano webcams and NOAA buoy
-  cams (live video where the agency allows browser playback, stills elsewhere),
-  plus ALERTCalifornia wildfire cameras and ~1,100 USGS river cameras across the US.
+- **Public cameras:** about 26,000 public traffic, wildfire, river, volcano and
+  buoy cameras from 23 agencies (Caltrans and other state DOTs, ALERTCalifornia,
+  USGS, NOAA), with live video where the agency allows browser playback and
+  stills elsewhere.
 - **License-plate readers:** crowdsourced ALPR locations from OpenStreetMap /
-  DeFlock (about 145,000 nationwide), with "what can see me?" coverage and, for
+  DeFlock (about 145,000 nationwide), with "What can see me?" coverage and, for
   Modesto, who can search the data (from public-records releases).
-- **105 overlay layers:** flood and fire hazard zones, air quality, wildfire
-  perimeters, river gauges, schools, transit, cooling centers, housing
-  proposals, census data and more, refreshed throughout the day by GitHub
-  Actions.
+- **Community layers:** about 260 nationwide layers (hazards, weather, air
+  quality, transit, schools, clinics, food banks, cooling centers, voting,
+  census and more) plus state agencies' own layers in 56 states and
+  territories, refreshed through the day by GitHub Actions. "What's near an
+  address?" and quick views (wildfire and smoke, flooding, heat, election day)
+  pull the useful ones together.
+- **Free help tools** (`/help/`, `/ayuda/`): hospital bills, renters, work and
+  wages, benefits, immigration, taxes and legal aid, each with its sources and
+  the date they were checked. Nothing a person types is stored or sent.
 
 > Scope note: the camera feeds are **public roadway cameras published by the
 > State of California**, and the ALPR layer is **public location data from
@@ -30,7 +37,7 @@ happening in their neighborhood:
 
 | Layer | Choice | Why |
 |---|---|---|
-| Backend | **FastAPI** (Python 3.11+), httpx, pydantic | Async API; Python is the natural home for the planned image-recognition work |
+| Backend | **FastAPI** (Python 3.11+), httpx, pydantic | Async API for local development; also bakes the static site's data in CI |
 | Frontend | **React + TypeScript + Vite** | Fast, strict, modern DX |
 | Map | **MapLibre GL** + OpenStreetMap tiles | Open-source, no API key; native clustering keeps ~25k points smooth |
 | Video | **hls.js** | Plays Caltrans `.m3u8` streams in every browser |
@@ -78,7 +85,7 @@ cd frontend && npm run lint && npm run build
 | GET | `/api/health` | `{"status":"ok"}` |
 | GET | `/api/cameras` | all cameras `{count, source, cameras[]}` |
 | GET | `/api/cameras/{id}` | one camera |
-| GET | `/api/cameras/{id}/snapshot` | proxied JPEG still (the future ML frame-grab hook) |
+| GET | `/api/cameras/{id}/snapshot` | proxied JPEG still (local development) |
 
 ## Architecture
 
@@ -100,30 +107,21 @@ frontend/src/
 
 ## Roadmap
 
-### 1. Database
-`CameraService` is the only seam that needs to change.
-- Add `database_url` to `core/config.py` (a stub is already noted there) and a
-  `core/db.py` with an async SQLAlchemy engine/session.
-- Add `cameras/models.py` (SQLAlchemy) + Alembic migrations.
-- In `service._load()`, **upsert** normalized cameras into the DB instead of (or
-  as well as) the in-memory dict; read queries then hit the DB.
-- This lets you persist history: camera up/down status, relocation, and a log of
-  snapshots over time.
+Near-term work, in the same spirit (public data, nothing personal, static site):
 
-Suggested first use of the DB: a `snapshots` table (camera_id, captured_at,
-image path/blob) populated by a scheduled job hitting `fetch_snapshot`.
+- **Keep the data current:** data refreshes and upkeep reviews of every help
+  tool's facts (`help/upkeep.ts`; a weekly CI job opens an issue before one is
+  due), and state layers added only through `scripts/verify_state_specs.py`.
+- **Phones and slow connections:** smaller first load, smoother map on older
+  phones, and the map usable with the panel put away.
+- **Accessibility and language:** keyboard and screen-reader checks
+  (`a11y-i18n.spec.ts`), plain Latin American Spanish for every layer and tool.
+- **Corrections from the public:** reports go to one address (`REPORT_EMAIL`
+  in `help/report.ts`) and are checked against the original source before any
+  change.
 
-### 2. Image recognition
-The snapshot proxy (`/api/cameras/{id}/snapshot`) is the integration point.
-- Add a worker (FastAPI `BackgroundTasks`, or a separate process / Celery / arq)
-  that periodically grabs frames via `CameraService.fetch_snapshot`.
-- Run inference (e.g. OpenCV + a YOLO model via `ultralytics`) for vehicle or
-  congestion counts. Keep the model in a `detection/` module behind an interface
-  so it can run out-of-process or on a GPU box.
-- Store results in the DB and expose a `/api/cameras/{id}/detections` endpoint;
-  the frontend can then badge markers with live counts.
-
-Keep inference **off the request path** — serve cached results, compute async.
+The map does not identify, follow or count people or vehicles, and it won't:
+camera images are shown as the agencies publish them, never analyzed.
 
 ## Data source & attribution
 

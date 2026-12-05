@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { api, type LayerIndexEntry, type LayerInfo } from "../api/client";
 import { ago } from "../freshness";
 import type { LayerState } from "./MapView";
@@ -64,6 +64,7 @@ function Section({
   as: Tag = "section",
   collapsed,
   onToggle,
+  animate,
   children,
 }: {
   id: string;
@@ -71,6 +72,9 @@ function Section({
   as?: "section" | "nav";
   collapsed: boolean;
   onToggle: () => void;
+  /** Ease the body in when it opens (only once the viewer has toggled it,
+   *  so nothing moves on page load). */
+  animate: boolean;
   children: ReactNode;
 }) {
   return (
@@ -87,7 +91,7 @@ function Section({
           {title}
         </button>
       </h2>
-      <div id={`${id}-body`} className="panel__body" hidden={collapsed}>
+      <div id={`${id}-body`} className={`panel__body${animate ? " panel__body--in" : ""}`} hidden={collapsed}>
         {children}
       </div>
     </Tag>
@@ -319,10 +323,13 @@ export function Sidebar({
     if (asideRef.current) asideRef.current.inert = !open; // before paint
   }, [open]);
   const [collapsed, setCollapsed] = useState(readCollapsed);
+  // Sections the viewer has opened or closed this visit (these animate).
+  const [touched, setTouched] = useState<ReadonlySet<string>>(() => new Set());
   const toggle = (id: string) => {
     const next = new Set(collapsed);
     if (!next.delete(id)) next.add(id);
     setCollapsed(next);
+    if (!touched.has(id)) setTouched(new Set(touched).add(id));
     // Collapsing "What can see me?" also ends that mode, so it's never active
     // with its results (and their live-region announcements) hidden. Its start
     // button lives inside the section, so it can't be re-activated while collapsed.
@@ -335,7 +342,53 @@ export function Sidebar({
       /* storage blocked (private mode): just don't remember */
     }
   };
-  const section = (id: string) => ({ id, collapsed: collapsed.has(id), onToggle: () => toggle(id) });
+  const section = (id: string) => ({
+    id,
+    collapsed: collapsed.has(id),
+    onToggle: () => toggle(id),
+    animate: touched.has(id),
+  });
+
+  // Phones: the panel is a bottom sheet; dragging its grip down (or tapping
+  // it) puts it away. The header's hide button does the same for keyboards.
+  const drag = useRef<{ y: number; raw: number; id: number } | null>(null);
+  const moveSheet = (dy: number | null) => {
+    const el = asideRef.current;
+    if (!el) return;
+    el.classList.toggle("sidebar--dragging", dy !== null);
+    el.style.transform = dy === null ? "" : `translateY(${dy}px)`;
+  };
+  const grip = {
+    onPointerDown: (e: ReactPointerEvent<HTMLDivElement>) => {
+      if (!e.isPrimary || e.button !== 0 || drag.current) return;
+      drag.current = { y: e.clientY, raw: 0, id: e.pointerId };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: ReactPointerEvent<HTMLDivElement>) => {
+      const d = drag.current;
+      if (!d || d.id !== e.pointerId) return;
+      d.raw = e.clientY - d.y;
+      moveSheet(Math.max(0, d.raw)); // follows the finger down only
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLDivElement>) => {
+      const d = drag.current;
+      if (!d || d.id !== e.pointerId) return;
+      drag.current = null;
+      moveSheet(null); // the sheet eases on from here (or back up)
+      if (d.raw > 60 || Math.abs(d.raw) < 6) onHide(); // a real drag down, or a tap
+    },
+    onPointerCancel: () => {
+      drag.current = null;
+      moveSheet(null);
+    },
+  };
+  // Until the layer catalog arrives, placeholder rows hold its place (given
+  // up after a while: the catalog is optional and may never come).
+  const [catalogWait, setCatalogWait] = useState(true);
+  useEffect(() => {
+    const id = window.setTimeout(() => setCatalogWait(false), 20_000);
+    return () => window.clearTimeout(id);
+  }, []);
 
   const allMatches = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -540,6 +593,8 @@ export function Sidebar({
 
   return (
     <aside className="sidebar" id="sidebar" ref={asideRef}>
+      {/* Phones only (CSS): the sheet's drag handle, pinned while it scrolls. */}
+      <div className="sheet-grip" aria-hidden="true" title={t("hidePanel")} {...grip} />
       <div className="sidebar__head" ref={headRef}>
         <div className="sidebar__titlerow">
           <h1>
@@ -742,6 +797,19 @@ export function Sidebar({
           </div>
         )}
         {!anyLayerMatch && !elsewhere.length && <p className="panel__note">{t("noLayerMatch")}</p>}
+        {otherOverlays.length === 0 && catalogWait && !lq && (
+          <div className="layergroup" role="status">
+            <span className="sr-only">{t("loadingLayers")}</span>
+            <ul className="skel-list" aria-hidden="true">
+              {["70%", "55%", "80%", "62%", "48%", "74%"].map((w) => (
+                <li key={w} className="skel-row">
+                  <span className="skel" />
+                  <span className="skel" style={{ width: w }} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {censusOn && (
           <div className="subfilter">
@@ -1010,7 +1078,18 @@ export function Sidebar({
                 </li>
               );
             })}
-          {searching && <li className="camlist__empty">{t("loading")}</li>}
+          {searching && (
+            <>
+              <li className="sr-only">{t("loading")}</li>
+              {/* About as tall as the results will be, so the list doesn't jump. */}
+              {["75%", "60%", "68%", "52%", "70%", "64%"].map((w) => (
+                <li key={w} className="skel-row" aria-hidden="true">
+                  <span className="skel" />
+                  <span className="skel" style={{ width: w, height: 10 }} />
+                </li>
+              ))}
+            </>
+          )}
           {query && !searching && matches.length === 0 && <li className="camlist__empty">{t("noMatch")}</li>}
           {!query && <li className="camlist__empty">{t("typeToSearch")}</li>}
           {allMatches.length > MAX_LIST && (

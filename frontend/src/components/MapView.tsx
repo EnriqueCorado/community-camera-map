@@ -863,7 +863,14 @@ export function MapView({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !flyTo) return;
-    map.flyTo({ center: flyTo.center, zoom: flyTo.zoom, duration: prefersReducedMotion() ? 0 : 900 });
+    if (prefersReducedMotion()) {
+      map.jumpTo({ center: flyTo.center, zoom: flyTo.zoom });
+      return;
+    }
+    // A smooth arc whose length follows the distance: a hop across town is
+    // quick, a statewide trip zooms out and back in (about 1-1.6 s). A trip
+    // that would take over 2.5 s just jumps, so slow phones never crawl.
+    map.flyTo({ center: flyTo.center, zoom: flyTo.zoom, speed: 2.4, curve: 1.42, maxDuration: 2500 });
   }, [flyTo]);
 
   // --- Smoke forecast: follow the clock (the tile URL names one hour). ---

@@ -140,7 +140,12 @@ try {
     page.html = html; // the published bytes (the service worker hashes these)
   }
   for (const folder of SW_FOLDERS) await writeServiceWorker(folder, pages, shared);
-  console.log(`prerender: wrote ${pages.length} pages and ${SW_FOLDERS.length} service workers`);
+  // Search engines: the map plus every indexable help page, at its public address.
+  const { sitemapUrls, sitemapXml, robotsTxt } = await vite.ssrLoadModule("/scripts/sitemap.ts");
+  const urls = sitemapUrls(pages, origin, publicBase);
+  await writeFile(join(dist, "sitemap.xml"), sitemapXml(urls));
+  await writeFile(join(dist, "robots.txt"), robotsTxt(`${origin}${publicBase}sitemap.xml`));
+  console.log(`prerender: wrote ${pages.length} pages, ${SW_FOLDERS.length} service workers and a sitemap of ${urls.length} URLs`);
 } finally {
   await vite.close();
 }
