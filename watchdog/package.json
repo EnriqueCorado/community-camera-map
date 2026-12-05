@@ -1,0 +1,16 @@
+{
+  "name": "community-camera-map-watchdog",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Cloudflare Worker cron: starts the Pages workflow when the live data gets old, and keeps an issue open while it is stale.",
+  "engines": { "node": ">=23.6" },
+  "scripts": {
+    "test": "node --test test/",
+    "typecheck": "tsc --noEmit",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "typescript": "5.6.3"
+  }
+}

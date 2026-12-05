@@ -3,15 +3,20 @@ data about to be deployed is fresh. Standard library only: the workflow's
 `plan` job runs it with the runner's own python3, before anything is installed.
 
 GitHub delivers only a fraction of scheduled runs (about 8 a day for a
-15-minute cron), often late, so nothing here asks which cron string fired.
+15-minute cron), often late, so nothing here needs a particular cron to fire
+(the watchdog in watchdog/ also starts runs when the site's data gets old).
 Each tier records when it last *ran* (attempted, so a failing source can't
-make every run retry a 20-minute refresh) in `live-state/tiers.json`, which
-the workflow carries between runs in its own cache, and is due again once
-that record is old enough.
+make every run retry a long refresh) in `live-state/tiers.json`, which the
+workflow carries between runs in its own cache. The hourly tiers are due
+again once that record is old enough; the daily and weekly tiers once their
+cron's time has passed since it (the first run after, however late), so they
+keep their time of day instead of drifting. A weekly refresh that didn't
+finish (`mark --ok` never ran) is retried after RETRY_AFTER, not a week later.
 
     python3 scripts/freshness.py plan --state ../live-state --event schedule --schedule "7 * * * *"
     # (key=value lines also go to $GITHUB_OUTPUT when it is set)
     python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" hourly cameras
+    python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" --ok weekly
     python3 scripts/freshness.py check --meta ../frontend/public/data/meta.json \
         --deployed https://example.github.io/site/data/meta.json --max-hours 3
 
@@ -37,25 +42,46 @@ from collections.abc import Iterable
 from pathlib import Path
 
 HOUR = 3600.0
-# Minimum age before a tier runs again. Slightly under the nominal period, so
-# a run a few minutes early (GitHub's delivery jitter) still counts.
+# Each tier's own cron in .github/workflows/pages.yml (a test checks that
+# they are there). Simple crons only: "M H * * *" or "M H * * D".
+TIER_CRON = {
+    "hourly": "7 * * * *",
+    "cameras": "7 * * * *",
+    "daily": "37 11 * * *",
+    "weekly": "41 9 * * 1",
+}
+# Tiers due by age: again once their last run is this old (slightly under the
+# period, so a run a few minutes early still counts), and always when their
+# own cron fires (even late).
 DUE_AFTER = {
     "hourly": 55 * 60.0,  # haze index, webcam lists, fire layers
     "cameras": 55 * 60.0,  # Iteris allows 10 calls / 60 s per key: hourly at most
-    "daily": 23 * HOUR,  # OpenStreetMap places + plate readers (Overpass rate-limits)
-    "weekly": 6.5 * 24 * HOUR,  # nationwide service lists (20-minute refresh)
 }
+# Tiers on the calendar: due on the first run after their cron's latest time
+# that they haven't run since, so they keep their schedule (an age rule like
+# "23 hours", stamped with the run time, drifts earlier every period).
+CALENDAR = (
+    "daily",  # OpenStreetMap places + plate readers (Overpass rate-limits)
+    "weekly",  # nationwide service lists (refresh_live.py budget: 25 minutes)
+)
+TIERS = (*DUE_AFTER, *CALENDAR)
+# A tier here whose last attempt didn't finish (no `mark --ok` at or after it:
+# the step timed out or refresh_live.py ran out of budget) is due again this
+# long after that attempt instead of a whole period later. It resumes with
+# the oldest lists (refresh_live.py --weekly goes oldest first).
+RETRY_AFTER = {"weekly": 12 * HOUR}
 # The History slider's daily snapshot: once per UTC day, from this hour on
 # (around midday Pacific, as the old "12 20 * * *" cron).
 HISTORY_HOUR_UTC = 20
 # Runs that always refresh these tiers: a push may add layers or fix a
-# transform; a manual run means "refresh now". (Weekly never: 20 minutes.)
+# transform; a manual run means "refresh now". (Weekly never: 25 minutes.)
+# A manual run with tiers=auto (the watchdog's) forces nothing: it plans by
+# data age like a scheduled run.
 FORCED = {
     "push": ("hourly", "cameras"),
     "workflow_dispatch": ("hourly", "cameras", "daily", "history"),
 }
-# Each tier's own cron also forces it (harmless when it fires late).
-TIER_CRON = {"hourly": "7 * * * *", "cameras": "7 * * * *"}
+MODES = ("all", "auto")
 # The deployed data counts as out of date past this age (the site's amber
 # "may be out of date" state uses the same 3 hours: frontend/src/live-age.ts).
 STALE_HOURS = 3.0
@@ -109,31 +135,59 @@ def load_tiers(state: Path, now: float | None = None) -> dict[str, float]:
     return out
 
 
-def mark(state: Path, names: Iterable[str], now: float | None = None) -> dict[str, float]:
-    """Record that `names` ran (were attempted) now."""
+def mark(
+    state: Path, names: Iterable[str], now: float | None = None, *, ok: bool = False
+) -> dict[str, float]:
+    """Record that `names` ran (were attempted) now; with `ok`, that they
+    finished (stored as "<tier>:ok", with the same plan time as the attempt)."""
     t = _now() if now is None else now
     tiers = load_tiers(state, t)
     for n in names:
-        if n not in DUE_AFTER and n != "history":
+        if n not in TIERS and n != "history":
             raise ValueError(f"unknown tier {n!r}")
-        tiers[n] = t
+        tiers[f"{n}:ok" if ok else n] = t
     write_json(state / "tiers.json", tiers)
     return tiers
 
 
-def plan(tiers: dict[str, float], now: float, event: str, schedule: str = "") -> dict[str, bool]:
+def last_slot(cron: str, now: float) -> float:
+    """The latest time at or before `now` that `cron` fires (UTC): "M H * * *"
+    (daily) or "M H * * D" (weekly; D is cron's 0-6 from Sunday)."""
+    minute, hour, dom, month, dow = cron.split()
+    if dom != "*" or month != "*":
+        raise ValueError(f"unsupported cron {cron!r}")
+    t = dt.datetime.fromtimestamp(now, dt.UTC)
+    slot = t.replace(hour=int(hour), minute=int(minute), second=0, microsecond=0)
+    if dow != "*":
+        slot -= dt.timedelta(days=(t.weekday() - (int(dow) - 1)) % 7)  # Python: Monday = 0
+    if slot > t:
+        slot -= dt.timedelta(days=1 if dow == "*" else 7)
+    return slot.timestamp()
+
+
+def plan(
+    tiers: dict[str, float], now: float, event: str, schedule: str = "", mode: str = "all"
+) -> dict[str, bool]:
     """Which tiers this run should refresh. A tier never recorded is due (a
     cold cache: one full refresh, then back to normal)."""
-    forced = set(FORCED.get(event, ()))
+    if mode not in MODES:
+        raise ValueError(f"unknown tiers mode {mode!r}")
+    auto = event == "workflow_dispatch" and mode == "auto"
+    forced = set() if auto else set(FORCED.get(event, ()))
     out: dict[str, bool] = {}
-    for tier, min_age in DUE_AFTER.items():
+    for tier in TIERS:
         last = tiers.get(tier)
-        out[tier] = (
-            tier in forced
-            or (event == "schedule" and TIER_CRON.get(tier) == schedule and bool(schedule))
-            or last is None
-            or now - last >= min_age
-        )
+        if tier in forced or last is None:
+            out[tier] = True
+        elif tier in DUE_AFTER:
+            own_cron = event == "schedule" and bool(schedule) and TIER_CRON[tier] == schedule
+            out[tier] = own_cron or now - last >= DUE_AFTER[tier]
+        else:
+            ok = tiers.get(f"{tier}:ok")
+            unfinished = tier in RETRY_AFTER and (ok is None or ok < last)
+            out[tier] = last < last_slot(TIER_CRON[tier], now) or (
+                unfinished and now - last >= RETRY_AFTER[tier]
+            )
     today = dt.datetime.fromtimestamp(now, dt.UTC)
     last_h = tiers.get("history")
     last_day = dt.datetime.fromtimestamp(last_h, dt.UTC).date() if last_h is not None else None
@@ -337,11 +391,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--state", type=Path, required=True)
     p.add_argument("--event", required=True)
     p.add_argument("--schedule", default="")
+    p.add_argument(
+        "--tiers",
+        default="all",
+        help="manual runs: all = force the usual tiers, auto = by data age (empty = all)",
+    )
     m = sub.add_parser("mark", help="record that tiers ran now")
     m.add_argument("--state", type=Path, required=True)
     m.add_argument(
         "--at", default="", help="the time the plan job decided (its `now` output); default: now"
     )
+    m.add_argument("--ok", action="store_true", help="record that the tiers finished")
     m.add_argument("tiers", nargs="+")
     c = sub.add_parser("check", help="is the meta.json about to be deployed fresh?")
     c.add_argument("--meta", type=Path, required=True)
@@ -355,10 +415,17 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.cmd == "plan":
         tiers = load_tiers(args.state, now)
-        due = plan(tiers, now, args.event, args.schedule)
+        mode = args.tiers or "all"  # empty: not a manual run (no inputs)
+        if mode not in MODES:  # a typo must not silently force (or skip) anything
+            print(f"::error::unknown tiers mode {mode!r} (all or auto)")
+            return 2
+        due = plan(tiers, now, args.event, args.schedule, mode)
         for tier, yes in due.items():
             last = tiers.get(tier)
             ago = "never" if last is None else f"{(now - last) / HOUR:.1f} h ago"
+            if tier in RETRY_AFTER and last is not None:
+                ok = tiers.get(f"{tier}:ok")
+                ago += ", finished" if ok is not None and ok >= last else ", did not finish"
             print(f"{tier}: {'due' if yes else 'not due'} (last ran {ago})")
         _emit({**due, "now": f"{now:.0f}"})
         return 0
@@ -367,7 +434,7 @@ def main(argv: list[str] | None = None) -> int:
         # keeps the hourly period from drifting, and a snapshot taken at 23:55
         # UTC counts for that day, not the next.
         at = _sane(args.at, now) if args.at else None  # empty: no plan time
-        mark(args.state, args.tiers, now if at is None else at)
+        mark(args.state, args.tiers, now if at is None else at, ok=args.ok)
         return 0
     meta = read_json(args.meta, {})
     deployed = _fetch_json(args.deployed) if args.deployed else None

@@ -6,24 +6,31 @@
 #
 # GitHub fires only a fraction of scheduled runs (about 8 a day for a
 # 15-minute cron, measured over 4 weeks), often late. So no job asks which cron
-# fired: the `plan` job decides from DATA AGE which slower tiers are due
+# fired: the `plan` job decides from when each tier last ran (by age for the
+# hourly ones, by its cron's last time for daily/weekly) which slower tiers are due
 # (hourly haze/webcams/camera list, daily OpenStreetMap places, weekly service
 # lists, the daily history snapshot; scripts/freshness.py), and everything a
 # refresh produces (layer files, their times and counts, meta.json) is carried
 # between runs in the `live-state` cache, so a run that can't refresh something
 # never deploys older data than the last deploy (the build checks that too).
+# Because GitHub's cron is unreliable, a Cloudflare Worker (watchdog/) also
+# starts this workflow (workflow_dispatch, tiers=auto) once the deployed data
+# is over 75 minutes old, and keeps an issue open while it is over 3 hours.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
   schedule:
-    # Triggers only: what each run refreshes is decided by data age (plan job).
-    # Off the top of the hour, where GitHub's scheduler drops the most runs.
+    # Triggers; what each run refreshes is decided by the plan job
+    # (scripts/freshness.py TIER_CRON holds the tier crons; a test keeps them
+    # in step). Off the top of the hour, where GitHub drops the most runs.
     - cron: "4,19,34,49 * * * *" # fast live layers (flights, fires, quakes, …)
-    - cron: "7 * * * *" # hourly tier (also forced by this cron, even when late)
+    - cron: "7 * * * *" # hourly tier: due after 55 minutes, and forced by this cron
+    # Daily and weekly tiers: due on the first run (of any kind) after this time
+    # that they haven't run since, so a late or dropped cron costs nothing.
     - cron: "37 11 * * *" # daily tier: OpenStreetMap places (Overpass rate-limits)
-    - cron: "12 20 * * *" # daily history snapshot (around midday Pacific)
+    - cron: "12 20 * * *" # daily history snapshot (from 20:00 UTC, around midday Pacific)
     - cron: "41 9 * * 1" # weekly tier (Mondays): nationwide service lists
   workflow_dispatch:
     inputs:
@@ -31,6 +38,11 @@ on:
         description: "Deploy even if this run's live data is older than the site's (every live source down and the cache lost)"
         type: boolean
         default: false
+      tiers:
+        description: "all: also refresh the hourly, daily and history tiers now; auto: only what's due by data age (the watchdog's runs)"
+        type: choice
+        options: [all, auto]
+        default: all
 
 permissions:
   contents: read
@@ -71,7 +83,8 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           SCHEDULE: ${{ github.event.schedule }}
-        run: python3 backend/scripts/freshness.py plan --state live-state --event "$EVENT" --schedule "$SCHEDULE"
+          TIERS: ${{ inputs.tiers }} # empty except on manual runs
+        run: python3 backend/scripts/freshness.py plan --state live-state --event "$EVENT" --schedule "$SCHEDULE" --tiers "$TIERS"
 
   # Isolated job: the only place the Windy key exists. Fresh runner, no
   # third-party image decoding; it hands back nothing but the GeoJSON file.
@@ -443,17 +456,24 @@ jobs:
           else
             uv run --locked python scripts/refresh_live.py
           fi
+      # Oldest lists first, 10 minutes at most each and 25 minutes in all
+      # (refresh_live.py's own budget; the step timeout is only a backstop,
+      # for a loader that blocks without yielding). Marked as attempted
+      # first, and as finished only when every list was tried: an unfinished
+      # tier is retried 12 hours later (scripts/freshness.py RETRY_AFTER),
+      # starting with the lists this run didn't get to.
       - name: Refresh nationwide service lists (weekly; keeps the last good file on failure)
         id: weekly
         if: needs.plan.outputs.weekly == 'true'
         working-directory: backend
-        timeout-minutes: 20
+        timeout-minutes: 35
         continue-on-error: true # a slow federal server must not block the deploy
         env:
           PLAN_NOW: ${{ needs.plan.outputs.now }}
         run: |
           python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" weekly
-          uv run --locked python scripts/refresh_live.py --weekly
+          uv run --locked python scripts/refresh_live.py --weekly --budget 1500 --layer-timeout 600
+          python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" --ok weekly
       - name: Save weekly service lists
         if: steps.weekly.outcome != 'skipped'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -665,8 +685,9 @@ jobs:
   # itself, so it also fires when the build failed (e.g. the guard above
   # refused a rollback) and the site kept aging. Separate job: the only one
   # that can write issues, and it runs no project code. (If GitHub stops
-  # running the workflow altogether, nothing here runs: the site's own
-  # "may be out of date" note covers visitors then.)
+  # running the workflow altogether, nothing here runs: the watchdog Worker
+  # (watchdog/) then opens its own issue, and the site's "may be out of date"
+  # note covers visitors.)
   freshness-alarm:
     needs: [build, deploy]
     if: ${{ !cancelled() && needs.build.result != 'skipped' }}

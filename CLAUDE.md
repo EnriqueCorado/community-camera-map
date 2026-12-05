@@ -11,7 +11,10 @@ Vercel relay (`relay/`: `/api/flights`, `/api/count` usage counter on Upstash
 KV, `/api/inbound` Resend webhook that forwards corrections mail; its firewall
 rule "Only the relay's own paths" lives in Vercel only and must list every
 endpoint; deploy with `vercel deploy --prod --scope personal-fun-enrique`, as
-other scopes fail with "Not authorized").
+other scopes fail with "Not authorized"). `watchdog/` is a Cloudflare Worker
+cron (every 15 min) that dispatches `pages.yml` with `tiers=auto` when the live
+`meta.json` is over 75 min old and keeps a `data-watchdog` issue open past 3 h
+(GitHub drops most scheduled runs); deploy steps in `watchdog/README.md`.
 
 ## Commands
 
@@ -25,6 +28,8 @@ cd frontend && VITE_STATIC=1 VITE_BASE=/ npm run build      # tsc, vite, prerend
 cd e2e && npx playwright test tests/unit-
 # map/popup suites run ONLY against a dev server (window.__map exists only in dev builds)
 cd e2e && BASE_URL=http://localhost:5611 npx playwright test      # vite --port 5611 with API_TARGET -> uvicorn :8611
+# watchdog Worker (node --test, fetch mocked; Node 23.6+)
+cd watchdog && npm ci && npm test && npm run typecheck
 # static/live smoke tests
 cd e2e && STATIC_URL=http://localhost:4178 npx playwright test tests/static-smoke.spec.ts   # vite preview of dist
 ```
