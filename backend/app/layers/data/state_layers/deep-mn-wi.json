@@ -3449,7 +3449,7 @@
   "category": "park",
   "source": "Brown County",
   "view": {
-   "url": "https://gis.browncountywi.gov/arcgis/rest/services/Parks/MapServer/0",
+   "url": "https://services.arcgis.com/A6pvCYPD0FSpq2rw/arcgis/rest/services/Parks/FeatureServer/0",
    "fields": {
     "Name": "name",
     "Type": "kind",
@@ -3470,14 +3470,14 @@
    "min_zoom": 11
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -88.1,
     44.4,
     -87.9,
     44.6
    ],
-   "features_in_probe": 503
+   "features_in_probe": 294
   }
  },
  {

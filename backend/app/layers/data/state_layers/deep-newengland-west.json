@@ -881,8 +881,8 @@
   "state": "NH",
   "title": "Trout-stocked lakes & ponds (New Hampshire)",
   "title_es": "Lagos y lagunas con siembra de truchas (Nuevo Hampshire)",
-  "description": "Lakes and ponds NH Fish and Game stocks, with how many brook, brown and rainbow trout went in last year, maximum depth and whether it is a kids-only pond.",
-  "description_es": "Lagos y lagunas donde NH Fish and Game siembra truchas, con cuántas truchas de arroyo, marrones y arcoíris se sembraron el año pasado, la profundidad máxima y si es una laguna solo para niños.",
+  "description": "Lakes and ponds NH Fish and Game stocks, with how many brook, brown and rainbow trout went in last year and maximum depth.",
+  "description_es": "Lagos y lagunas donde NH Fish and Game siembra truchas, con cuántas truchas de arroyo, marrones y arcoíris se sembraron el año pasado y la profundidad máxima.",
   "group": "nature",
   "category": "park",
   "source": "NH Fish and Game Department (Fish Stocking)",
@@ -896,14 +896,13 @@
     "EBT_LastYear": "brook_trout_last_year",
     "BT_LastYear": "brown_trout_last_year",
     "RT_LastYear": "rainbow_trout_last_year",
-    "MAXFT": "max_depth_ft",
-    "KIDSPOND": "kids_pond"
+    "MAXFT": "max_depth_ft"
    },
    "geometry": "polygon",
    "min_zoom": 8
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -71.8,
@@ -933,14 +932,13 @@
     "EBT_LastYear": "brook_trout_last_year",
     "BT_LastYear": "brown_trout_last_year",
     "RT_LastYear": "rainbow_trout_last_year",
-    "REACH_MILES": "miles",
-    "KIDS_DERBY": "kids_derby"
+    "REACH_MILES": "miles"
    },
    "geometry": "line",
    "min_zoom": 8
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -71.8,

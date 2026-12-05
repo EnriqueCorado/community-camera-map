@@ -1705,10 +1705,10 @@
   "view": {
    "url": "https://gisportal.boston.gov/arcgis/rest/services/StoryMaps/CoolingCenters/FeatureServer/0",
    "fields": {
-    "FullName": "name",
-    "Address": "address",
-    "Telephone": "phone",
-    "Hours": "hours"
+    "fullname": "name",
+    "address": "address",
+    "telephone": "phone",
+    "hours": "hours"
    },
    "geometry": "point",
    "min_zoom": 10,
@@ -1724,6 +1724,7 @@
     -70.96,
     42.4
    ],
+   "date": "2026-12-02",
    "features_in_probe": 35
   }
  },

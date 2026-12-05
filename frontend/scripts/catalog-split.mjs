@@ -1,13 +1,22 @@
 // Pure part of split-catalog.mjs (kept separate so tests can import it).
 
+const isState = (l) => typeof l.coverage === "string" && /^[A-Z]{2}$/.test(l.coverage);
+
+/** The catalog without the state layers the weekly health check hid
+ *  (src/hidden-layers.json: names broken or empty two runs in a row). Only
+ *  state layers can be hidden; anything else in the list is ignored. */
+export function withoutHidden(layers, hidden) {
+  const off = new Set(Array.isArray(hidden) ? hidden.filter((n) => typeof n === "string") : []);
+  return layers.filter((l) => !(isState(l) && off.has(l.name)));
+}
+
 /** { base: [...], states: { TX: [...], ... } }: state layers are those whose
  *  coverage is a USPS code; everything else (usa, world, home) is base. */
 export function splitCatalog(layers) {
   const base = [];
   const states = {};
   for (const l of layers) {
-    const c = typeof l.coverage === "string" && /^[A-Z]{2}$/.test(l.coverage) ? l.coverage : null;
-    if (c) (states[c] ??= []).push(l);
+    if (isState(l)) (states[l.coverage] ??= []).push(l);
     else base.push(l);
   }
   return { base, states };

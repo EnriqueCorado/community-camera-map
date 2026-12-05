@@ -11,7 +11,7 @@
   "source": "NYS Office of Information Technology Services GIS (NYS Tax Parcels Public)",
   "license": "NY State public data (no restrictions; attribution requested)",
   "view": {
-   "url": "https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Tax_Parcels_Public/FeatureServer/1",
+   "url": "https://services6.arcgis.com/EbVsqZ18sv1kVJ3k/arcgis/rest/services/NYS_Tax_Parcels_Public/FeatureServer/1",
    "fields": {
     "PARCEL_ADDR": "address",
     "CITYTOWN_NAME": "city",
@@ -29,7 +29,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -73.775,
@@ -42,7 +42,7 @@
    "kb": 775,
    "max_record_count": 50000,
    "exceeded_transfer_limit": true,
-   "features_in_probe": 2000
+   "features_in_probe": 1000
   }
  },
  {
@@ -325,11 +325,11 @@
   "view": {
    "url": "https://services.arcgis.com/1xFZPtKn1wKC6POA/arcgis/rest/services/NY_State_Parks_Hunting_Areas_2_view/FeatureServer/1",
    "fields": {
-    "Name": "name",
+    "Unit": "name",
     "Facility": "area",
     "Hunting": "status",
-    "Website": "page",
-    "Acreage": "acres"
+    "Hunt_Descrip": "rules",
+    "Website": "page"
    },
    "geometry": "polygon",
    "min_zoom": 9,
@@ -338,7 +338,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -75.6226,
@@ -351,7 +351,7 @@
    "kb": 41,
    "max_record_count": 2000,
    "exceeded_transfer_limit": false,
-   "features_in_probe": 39
+   "features_in_probe": 22
   }
  },
  {
@@ -410,7 +410,7 @@
   "source": "NYS Mesonet / University at Albany (via NYS ITS GIS)",
   "license": "NY State public data (no restrictions; attribution requested)",
   "view": {
-   "url": "https://gisservices.its.ny.gov/arcgis/rest/services/NYS_Mesonet/MapServer/0",
+   "url": "https://nysgeohub.ny.gov/arcgis/rest/services/Weather/NYS_Mesonet/FeatureServer/0",
    "fields": {
     "station_na": "name",
     "code": "kind",
@@ -424,7 +424,7 @@
    "simplify": false
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -104.5217,
@@ -3134,7 +3134,7 @@
   "source": "CT Department of Energy and Environmental Protection, Remediation Division",
   "license": "CT Open Data / CT GIS Office & DEEP public data (attribution requested)",
   "view": {
-   "url": "https://services1.arcgis.com/FjPcSmEFuDYlIdKC/arcgis/rest/services/List_of_Contaminated_or_Potentially_Contaminated_Sites/FeatureServer/7",
+   "url": "https://services1.arcgis.com/FjPcSmEFuDYlIdKC/arcgis/rest/services/List_of_Contaminated_or_Potentially_Contaminated_Sites/FeatureServer/10",
    "fields": {
     "Case_Name": "name",
     "Case_Address": "address",
@@ -3151,7 +3151,7 @@
    "simplify": false
   },
   "verified": {
-   "date": "2026-10-21",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -72.9203,

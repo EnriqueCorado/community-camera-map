@@ -1,11 +1,17 @@
 # Weekly health report for the ~2,000 state layers (backend/scripts/layer_health.py):
 # each one's ArcGIS service still answers the map's own sample query, still has
 # the fields we show, still has features where it used to, and (for data that
-# should change) was edited in the last ~3 years. Report only: nothing on the
-# map changes. A separate job, which holds the only token that can write, keeps
-# ONE issue current ("Layer health: N layers need attention") and closes it when
-# nothing needs attention. A broken or empty layer is listed only after two
-# runs in a row (last week's report is read from the previous run's artifact).
+# should change) was edited in the last ~3 years. A separate job, which holds
+# the only token that can write issues, keeps ONE issue current ("Layer health:
+# N layers need attention") and closes it when nothing needs attention. A
+# broken or empty layer is listed only after two runs in a row (last week's
+# report is read from the previous run's artifact).
+# Self-healing: a layer broken or empty two runs in a row is also hidden from
+# the public map. The `hide` job (the only one that can push, and it runs no
+# project code) commits the check's hidden-layers.json to
+# frontend/src/hidden-layers.json; the next Pages build (every 15 minutes)
+# leaves those layers out of the catalog (frontend/scripts/split-catalog.mjs).
+# A layer comes back the first run it passes. Specs are never edited here.
 name: Layer health check
 
 on:
@@ -55,7 +61,63 @@ jobs:
           path: |
             health/layer-health.json
             health/layer-health.md
+            health/hidden-layers.json
           retention-days: 90
+
+  # Commits the list of layers to hide (only names; validated here) so the
+  # next Pages build leaves them out. No hidden-layers.json (a --limit run, or
+  # a run that failed too broadly to trust) means no change. Pushes made with
+  # this token don't start other workflows; the 15-minute Pages build picks
+  # the list up. This job must never run project code or install packages:
+  # it holds the only token that can push. A failure here doesn't fail the
+  # run, so next week's check still compares against this week's report.
+  hide:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+          persist-credentials: false # the token is handed to fetch/push only
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: layer-health
+          path: ${{ runner.temp }}/health-in
+      - name: Commit the hidden-layer list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IN: ${{ runner.temp }}/health-in/hidden-layers.json
+          NEW: ${{ runner.temp }}/hidden-layers.json
+          NAMES: ${{ runner.temp }}/layer-names.json
+        run: |
+          if [ ! -f "$IN" ]; then echo "no hidden-layers.json: list unchanged"; exit 0; fi
+          # Only names of real state layers (from the specs in this checkout),
+          # at most ~10% of them, re-serialized: nothing else gets through.
+          jq -s 'map(.[].name)' backend/app/layers/data/state_layers/*.json > "$NAMES"
+          jq -e --slurpfile names "$NAMES" \
+            'type == "array" and length <= 250
+             and all(.[]; type == "string" and test("\\A[a-z]{2}-[a-z0-9-]{1,80}\\z") and IN($names[0][]))' \
+            "$IN" > /dev/null
+          jq 'sort | unique' "$IN" > "$NEW"
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          authed() { git -c "http.https://github.com/.extraheader=$auth" "$@"; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          out=frontend/src/hidden-layers.json
+          for attempt in 1 2 3; do
+            cp "$NEW" "$out"
+            if git diff --quiet -- "$out"; then echo "hidden list unchanged"; exit 0; fi
+            git commit -q -m "Layer health: $(jq length "$out") layers hidden from the map" -- "$out"
+            if authed push -q origin HEAD:main; then exit 0; fi
+            # Someone pushed meanwhile: start again from the new main.
+            authed fetch -q origin main || exit 1
+            git reset -q --hard origin/main
+          done
+          echo "could not push the hidden list"; exit 1
 
   report:
     needs: check

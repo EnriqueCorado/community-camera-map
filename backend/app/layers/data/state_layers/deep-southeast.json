@@ -1991,7 +1991,7 @@
   "category": "park",
   "source": "City of Atlanta Department of Parks and Recreation",
   "view": {
-   "url": "https://services6.arcgis.com/QmEXbya2dRd48yU4/arcgis/rest/services/City_of_Atlanta_Parks_2026_View/FeatureServer/0",
+   "url": "https://services6.arcgis.com/QmEXbya2dRd48yU4/arcgis/rest/services/City_of_Atlanta_2026_Parks_(view)/FeatureServer/9",
    "fields": {
     "NAME": "name",
     "CLASS_2020": "kind",
@@ -2008,7 +2008,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -84.6097,
@@ -2016,7 +2016,7 @@
     -84.1703,
     33.8708
    ],
-   "features_in_probe": 381
+   "features_in_probe": 492
   }
  },
  {
@@ -2030,7 +2030,7 @@
   "category": "park",
   "source": "City of Atlanta Department of Parks and Recreation / ATLDOT (TrailsATL)",
   "view": {
-   "url": "https://services6.arcgis.com/QmEXbya2dRd48yU4/arcgis/rest/services/TrailsATL_Authoritative_view/FeatureServer/0",
+   "url": "https://services6.arcgis.com/QmEXbya2dRd48yU4/arcgis/rest/services/TrailsATL_Public_View/FeatureServer/0",
    "fields": {
     "Trail_Name_Original": "name",
     "Trail_Class": "kind",
@@ -2045,7 +2045,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -84.4999,
@@ -2053,7 +2053,7 @@
     -84.2801,
     33.8104
    ],
-   "features_in_probe": 1188
+   "features_in_probe": 1000
   }
  },
  {
@@ -2173,7 +2173,7 @@
   "category": "landuse",
   "source": "Mobile County Revenue Commission",
   "view": {
-   "url": "https://services8.arcgis.com/HND1NcQt6vgOGn1z/arcgis/rest/services/MCRC_Public_Parcels/FeatureServer/0",
+   "url": "https://services8.arcgis.com/HND1NcQt6vgOGn1z/arcgis/rest/services/MCRC_Public_Parcels/FeatureServer/1",
    "fields": {
     "Parcel_Number": "parcel_id",
     "Acreage": "acres"
@@ -2185,7 +2185,7 @@
    "simplify": true
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "cors": true,
    "bbox": [
     -88.0869,

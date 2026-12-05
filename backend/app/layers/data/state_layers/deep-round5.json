@@ -510,37 +510,6 @@
   }
  },
  {
-  "name": "mp-rota-shelters",
-  "state": "MP",
-  "title": "Typhoon shelters (Rota)",
-  "title_es": "Refugios para tifones (Rota)",
-  "description": "Buildings on Rota used as typhoon shelters and how many people each holds. Listen to HSEM announcements for which shelters are open.",
-  "description_es": "Edificios de Rota que se usan como refugios para tifones y cuántas personas caben en cada uno. Escuche los anuncios de HSEM para saber cuáles están abiertos.",
-  "group": "help",
-  "category": "point",
-  "source": "CNMI Bureau of Environmental and Coastal Quality (Rota GIS layers)",
-  "view": {
-   "url": "https://services.arcgis.com/qchgHH9IIeiivY5M/arcgis/rest/services/RotaGISLayers_WFL/FeatureServer/8",
-   "fields": {
-    "Name": "name",
-    "sheltr_cap": "capacity"
-   },
-   "geometry": "point",
-   "min_zoom": 10,
-   "where": "Name IS NOT NULL"
-  },
-  "verified": {
-   "date": "2026-10-22",
-   "bbox": [
-    145.1,
-    14.1,
-    145.3,
-    14.2
-   ],
-   "features_in_probe": 5
-  }
- },
- {
   "name": "mp-rota-master-plan",
   "state": "MP",
   "title": "Rota land use master plan",
@@ -1717,21 +1686,21 @@
    "url": "https://gis.rcgov.org/server/rest/services/AGOL/SnowEvents/MapServer/0",
    "fields": {
     "Roadname": "street",
-    "Plow_Route_Level_Classification": "level",
-    "Route_Number": "route"
+    "PlowLevelClass": "level",
+    "RouteNumber": "route"
    },
    "geometry": "line",
    "min_zoom": 11
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -103.3,
     44.02,
     -103.15,
     44.12
    ],
-   "features_in_probe": 788
+   "features_in_probe": 758
   }
  },
  {

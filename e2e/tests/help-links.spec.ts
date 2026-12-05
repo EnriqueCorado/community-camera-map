@@ -24,11 +24,14 @@ import * as UTIL from "../../frontend/src/help/utilities-facts";
 import * as LANGUAGES from "../../frontend/src/help/languages-facts";
 import * as CLINICS from "../../frontend/src/help/clinics-facts";
 
+import { BROWSER_HEADERS, describe, isBotBlockingHost, retryAsBrowser, verdict, type Answer } from "./link-hosts";
+
 test.skip(!process.env.LINKS, "network check; run with LINKS=1");
 
-// Sites that block automated requests (Cloudflare bot checks) answer 401/403/
-// 429 to scripts but work in browsers: reported, not failed.
-const BLOCKED = new Set([401, 403, 429]);
+// Sites that block automated requests are listed in link-hosts.ts
+// (BOT_BLOCKING_HOSTS): their 401/403/429s and timeouts are "verify by hand",
+// not failures. Everywhere else any error fails the run, and a 404/410 or a
+// name that no longer resolves fails it on every site.
 
 function links(): string[] {
   const legal = JSON.parse(readFileSync(join(__dirname, "../../backend/app/layers/data/legal_help.json"), "utf8"));
@@ -69,23 +72,33 @@ function links(): string[] {
 }
 
 test("every cited link still answers", async ({ request }) => {
-  test.setTimeout(10 * 60_000);
-  const broken: string[] = [];
-  const blocked: string[] = [];
-  for (const url of links()) {
-    let status = 0;
-    for (let attempt = 0; attempt < 2 && (status === 0 || status >= 500); attempt++) {
-      try {
-        const res = await request.get(url, { timeout: 30_000, maxRedirects: 10, headers: { "user-agent": "Mozilla/5.0 (help-links check)" } });
-        status = res.status();
-      } catch {
-        status = 0;
-      }
+  test.setTimeout(15 * 60_000);
+  const get = async (url: string, headers: Record<string, string>): Promise<Answer> => {
+    try {
+      const res = await request.get(url, { timeout: 30_000, maxRedirects: 10, headers });
+      return { status: res.status() };
+    } catch (err) {
+      return { status: 0, error: String(err) };
     }
-    if (BLOCKED.has(status)) blocked.push(`${status} ${url}`);
-    else if (status === 0 || status >= 400) broken.push(`${status || "no answer"} ${url}`);
+  };
+  const broken: string[] = [];
+  const byHand: string[] = [];
+  const answeredAgain = new Set<string>();
+  for (const url of links()) {
+    // First as ourselves, then (unless the answer was final) as a browser.
+    let answer = await get(url, { "user-agent": "Mozilla/5.0 (help-links check)" });
+    if (retryAsBrowser(url, answer)) answer = await get(url, BROWSER_HEADERS);
+    const v = verdict(url, answer);
+    if (v === "broken") broken.push(describe(url, answer));
+    else if (v === "by-hand") byHand.push(`  by hand: ${describe(url, answer)}`);
+    else if (isBotBlockingHost(url)) answeredAgain.add(new URL(url).hostname);
   }
-  if (blocked.length) console.log(`Blocked automated checks (verify by hand):\n${blocked.join("\n")}`);
+  if (byHand.length) {
+    console.log(`Verify by hand: ${byHand.length} links on sites that block automated checks:\n${byHand.join("\n")}`);
+  }
+  if (answeredAgain.size) {
+    console.log(`These listed hosts answered this time (drop from BOT_BLOCKING_HOSTS if they keep answering): ${[...answeredAgain].sort().join(", ")}`);
+  }
   expect(broken, `Broken links:\n${broken.join("\n")}`).toEqual([]);
 });
 

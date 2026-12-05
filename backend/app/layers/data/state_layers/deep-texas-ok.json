@@ -3487,16 +3487,16 @@
   "category": "hazard",
   "source": "Oklahoma Department of Wildlife Conservation (ODWC GIS)",
   "view": {
-   "url": "https://services1.arcgis.com/jRf8jjFwxedITdFe/arcgis/rest/services/CWD_SSAs_v2/FeatureServer/0",
+   "url": "https://services1.arcgis.com/jRf8jjFwxedITdFe/arcgis/rest/services/CWD_SSAs_v4/FeatureServer/0",
    "fields": {
     "Name": "name",
-    "Notes": "boundaries"
+    "ExpandedNotes": "boundaries"
    },
    "geometry": "polygon",
    "min_zoom": 6
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -101.6,
     36.5,

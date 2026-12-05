@@ -916,27 +916,24 @@
   "source": "Johnson County, Iowa Auditor / GIS",
   "license": "Johnson County GIS public map service",
   "view": {
-   "url": "https://gis.johnsoncountyiowa.gov/arcgis/rest/services/ElectionPollingPlaces/MapServer/0",
+   "url": "https://gis.johnsoncountyiowa.gov/arcgis/rest/services/Elections/Elections/MapServer/0",
    "fields": {
     "BUILDING": "name",
     "ADDRESS": "address",
-    "PRECT_NAME": "precinct",
-    "PRECT_ID": "precinct_id",
-    "PRECINCT_SPLIT": "precinct_split",
-    "POLLINGID": "polling_id"
+    "PRECT_NAME": "precinct"
    },
    "geometry": "point",
    "min_zoom": 9
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -91.65,
     41.6,
     -91.45,
     41.75
    ],
-   "features_in_probe": 74
+   "features_in_probe": 37
   }
  },
  {
@@ -2404,39 +2401,6 @@
     33.0
    ],
    "features_in_probe": 74
-  }
- },
- {
-  "name": "la-nola-parcels",
-  "state": "LA",
-  "title": "Property parcels (New Orleans)",
-  "title_es": "Parcelas (lotes) (Nueva Orleans)",
-  "description": "Orleans Parish tax parcels with the assessor's parcel number (GEOPIN) and size in acres (no owner data).",
-  "description_es": "Parcelas fiscales de la parroquia de Orleans con el número de parcela del tasador (GEOPIN) y el tamaño en acres (sin datos de los dueños).",
-  "group": "planning",
-  "category": "landuse",
-  "source": "City of New Orleans Enterprise GIS / Orleans Parish Assessor",
-  "license": "Public government data; credit City of New Orleans",
-  "view": {
-   "url": "https://maps.nola.gov/server/rest/services/Assessor/Landbase_Layers/MapServer/0",
-   "fields": {
-    "GEOPIN": "parcel_id",
-    "ACRES": "acres"
-   },
-   "geometry": "polygon",
-   "min_zoom": 17,
-   "max_features": 2000,
-   "simplify": true
-  },
-  "verified": {
-   "date": "2026-10-22",
-   "bbox": [
-    -90.075,
-    29.955,
-    -90.07,
-    29.96
-   ],
-   "features_in_probe": 120
   }
  },
  {

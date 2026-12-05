@@ -3320,45 +3320,6 @@
   }
  },
  {
-  "name": "la-parish-eocs",
-  "state": "LA",
-  "title": "Parish emergency operations centers (Louisiana)",
-  "title_es": "Centros de operaciones de emergencia parroquiales (Luisiana)",
-  "description": "Location of each parish's office of emergency preparedness (GOHSEP list, updated 2023).",
-  "description_es": "Ubicación de la oficina de preparación para emergencias de cada parroquia (lista de GOHSEP, actualizada en 2023).",
-  "group": "help",
-  "category": "point",
-  "source": "Governor's Office of Homeland Security and Emergency Preparedness (GOHSEP)",
-  "license": "Public government data; credit GOHSEP",
-  "view": {
-   "url": "https://services1.arcgis.com/fXHQyq63u0UsTeSM/arcgis/rest/services/Louisiana_Parish_Emergency_Operation_Centers_view/FeatureServer/0",
-   "fields": {
-    "Parish": "name",
-    "Address": "address",
-    "City": "city",
-    "Region": "region"
-   },
-   "geometry": "point",
-   "min_zoom": 7,
-   "where": "1=1",
-   "max_features": 100
-  },
-  "verified": {
-   "date": "2026-10-21",
-   "cors": true,
-   "bbox": [
-    -94.1,
-    28.9,
-    -88.8,
-    33.1
-   ],
-   "count": 65,
-   "kb": 12,
-   "max_record_count": 2000,
-   "features_in_probe": 65
-  }
- },
- {
   "name": "la-wildlife-management-areas",
   "state": "LA",
   "title": "Wildlife management areas (Louisiana)",
@@ -4690,44 +4651,6 @@
    "kb": 35.5,
    "max_record_count": 2000,
    "features_in_probe": 136
-  }
- },
- {
-  "name": "tn-wildfire-hazard",
-  "state": "TN",
-  "title": "Wildfire hazard potential (Tennessee)",
-  "title_es": "Potencial de peligro de incendios forestales (Tennessee)",
-  "description": "TN Division of Forestry wildfire hazard potential on a hexagon grid (class 1 = non-burnable to 10 = very high).",
-  "description_es": "Potencial de peligro de incendios forestales de la División Forestal de Tennessee (TN Division of Forestry) en una cuadrícula de hexágonos (clase 1 = no inflamable a 10 = muy alto).",
-  "group": "hazards",
-  "category": "hazard",
-  "source": "Tennessee Dept. of Agriculture, Division of Forestry",
-  "license": "State of Tennessee (TNMap / STS GIS); public record, attribution requested",
-  "view": {
-   "url": "https://services.arcgis.com/lvPBAGXeSupVUvx2/arcgis/rest/services/Tennessee_Wildfire_Hazard_Potential/FeatureServer/0",
-   "fields": {
-    "ClassCode": "class",
-    "gridcode": "code"
-   },
-   "geometry": "polygon",
-   "min_zoom": 9,
-   "where": "1=1",
-   "max_features": 2000,
-   "simplify": true
-  },
-  "verified": {
-   "date": "2026-10-21",
-   "cors": true,
-   "bbox": [
-    -85.6,
-    35.9,
-    -85.4,
-    36.1
-   ],
-   "count": 20,
-   "kb": 5.1,
-   "max_record_count": 2000,
-   "features_in_probe": 20
   }
  },
  {

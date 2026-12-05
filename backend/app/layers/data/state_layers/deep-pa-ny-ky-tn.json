@@ -637,35 +637,32 @@
   "state": "KY",
   "title": "Sewer and drainage projects (Louisville MSD)",
   "title_es": "Proyectos de alcantarillado y drenaje (MSD de Louisville)",
-  "description": "Current Metropolitan Sewer District construction projects (sewers, drainage, flood protection) with status, estimated cost and start and end dates.",
-  "description_es": "Proyectos de construcción actuales del Metropolitan Sewer District (alcantarillado, drenaje, protección contra inundaciones), con el estado, el costo estimado y las fechas de inicio y fin.",
+  "description": "Metropolitan Sewer District capital projects for fiscal year 2026 (sewers, drainage, wastewater plants, flood protection) with estimated cost and start and end dates.",
+  "description_es": "Proyectos de obras del Metropolitan Sewer District para el año fiscal 2026 (alcantarillado, drenaje, plantas de aguas residuales, protección contra inundaciones), con el costo estimado y las fechas de inicio y fin.",
   "group": "infra",
   "category": "roadops",
   "source": "Louisville and Jefferson County Metropolitan Sewer District (MSD)",
   "view": {
-   "url": "https://gis.lojic.org/maps/rest/services/MsdGis/Capital_Projects/MapServer/0",
+   "url": "https://services1.arcgis.com/79kfd2K6fskCAkyg/arcgis/rest/services/FY26_Capital_Projects/FeatureServer/0",
    "fields": {
-    "PROJECT_NAME": "name",
-    "MSD_SERVICE_TYPE": "service",
-    "MSD_PROGRAM_TYPE": "program",
-    "MSD_PROJECT_TYPE": "kind",
-    "PROJECT_STATUS": "status",
-    "ESTIMATED_COST": "cost",
-    "PROJECT_START_DATE": "start",
-    "PROJECT_END_DATE": "end"
+    "MSDDATA_CAPITAL_PROJECTS_PROJEC": "name",
+    "MSDDATA_CAPITAL_PROJECTS_MSD_SE": "service",
+    "MSDDATA_CAPITAL_PROJECTS_ESTIMA": "cost",
+    "MSDDATA_CAPITAL_PROJECTS_PROJ_1": "start",
+    "MSDDATA_CAPITAL_PROJECTS_PROJ_2": "end"
    },
-   "geometry": "polygon",
+   "geometry": "point",
    "min_zoom": 10
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -85.8,
     38.2,
     -85.7,
     38.27
    ],
-   "features_in_probe": 91
+   "features_in_probe": 87
   }
  },
  {
@@ -865,25 +862,25 @@
   "category": "park",
   "source": "Lexington-Fayette Urban County Government (LFUCG) GIS",
   "view": {
-   "url": "https://services1.arcgis.com/Mg7DLdfYcSWIaDnu/arcgis/rest/services/Greenway_Public/FeatureServer/0",
+   "url": "https://services1.arcgis.com/Mg7DLdfYcSWIaDnu/arcgis/rest/services/Service_Greenway/FeatureServer/1",
    "fields": {
-    "name": "name",
-    "label": "kind",
-    "acreage": "acres",
-    "watershed": "watershed"
+    "NAME": "name",
+    "LABEL": "kind",
+    "ACREAGE": "acres",
+    "WATERSHED": "watershed"
    },
    "geometry": "polygon",
    "min_zoom": 11
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -84.53,
     38.02,
     -84.47,
     38.07
    ],
-   "features_in_probe": 11
+   "features_in_probe": 23
   }
  },
  {
@@ -897,29 +894,29 @@
   "category": "info",
   "source": "Lexington-Fayette Urban County Government (LFUCG) GIS",
   "view": {
-   "url": "https://services1.arcgis.com/Mg7DLdfYcSWIaDnu/arcgis/rest/services/Bicycle_Network_Public_View/FeatureServer/0",
+   "url": "https://services1.arcgis.com/Mg7DLdfYcSWIaDnu/arcgis/rest/services/Bicycle_Network/FeatureServer/0",
    "fields": {
-    "name_facility": "name",
-    "type_facility": "kind",
-    "type_road": "road",
-    "from_": "from",
-    "to_": "to",
-    "status": "status",
-    "yearcomplete": "year",
-    "length_miles": "miles"
+    "Name_Facility": "name",
+    "Type_Facility": "kind",
+    "Type_Road": "road",
+    "From_": "from",
+    "To_": "to",
+    "Status": "status",
+    "YearComplete": "year",
+    "Length_Miles": "miles"
    },
    "geometry": "line",
    "min_zoom": 11
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -84.53,
     38.02,
     -84.47,
     38.07
    ],
-   "features_in_probe": 199
+   "features_in_probe": 194
   }
  },
  {
@@ -1875,46 +1872,6 @@
     36.19
    ],
    "features_in_probe": 0
-  }
- },
- {
-  "name": "tn-nashville-social-services-sites",
-  "state": "TN",
-  "title": "Metro Social Services sites (Nashville)",
-  "title_es": "Oficinas de servicios sociales metropolitanos (Nashville)",
-  "description": "Metro Social Services offices and congregate meal sites, with the services each offers such as senior meals, case management, homeless services and information and referral.",
-  "description_es": "Oficinas de Metro Social Services y comedores comunitarios, con los servicios que ofrece cada uno, como comidas para personas mayores, manejo de casos, servicios para personas sin hogar e información y referencias.",
-  "group": "help",
-  "category": "point",
-  "source": "Metropolitan Government of Nashville and Davidson County Social Services",
-  "view": {
-   "url": "https://services2.arcgis.com/HdTo6HJqh92wn4D8/arcgis/rest/services/Metro_Social_Services_Locations_and_Services_Offered_View/FeatureServer/0",
-   "fields": {
-    "Organization_Type": "kind",
-    "Building": "name",
-    "Address": "address",
-    "City": "city",
-    "Phone_Number": "phone",
-    "Senior_Adult_Meals": "senior_meals",
-    "Case_Management": "case_management",
-    "Homeless_Services": "homeless_services",
-    "Information_and_Referral": "referrals",
-    "Counseling": "counseling",
-    "Meal_Delivery_to_Home_Bound_Res": "home_meal_delivery",
-    "Notes": "notes"
-   },
-   "geometry": "point",
-   "min_zoom": 9
-  },
-  "verified": {
-   "date": "2026-10-22",
-   "bbox": [
-    -86.82,
-    36.13,
-    -86.74,
-    36.19
-   ],
-   "features_in_probe": 2
   }
  },
  {
@@ -4762,7 +4719,7 @@
   "category": "landuse",
   "source": "Bucks County Planning Commission / GIS",
   "view": {
-   "url": "https://services3.arcgis.com/SP47Tddf7RK32lBU/arcgis/rest/services/Bucks_County_Municipal_Zoning/FeatureServer/0",
+   "url": "https://services3.arcgis.com/SP47Tddf7RK32lBU/arcgis/rest/services/Bucks_County_Municipal_Zoning/FeatureServer/62",
    "fields": {
     "Zoning": "name",
     "ZoningAbbr": "code",
@@ -4775,7 +4732,7 @@
    "min_zoom": 13
   },
   "verified": {
-   "date": "2026-10-22",
+   "date": "2026-12-02",
    "bbox": [
     -75.1,
     40.2,
@@ -4988,38 +4945,6 @@
     40.4
    ],
    "features_in_probe": 63
-  }
- },
- {
-  "name": "pa-delaware-county-parcels",
-  "state": "PA",
-  "title": "Parcels (Delaware County)",
-  "title_es": "Parcelas (lotes) (condado de Delaware)",
-  "description": "Delaware County property lots with the parcel number, map ID and calculated acreage; owner names are not shown.",
-  "description_es": "Lotes del condado de Delaware con el número de parcela, el identificador de mapa y los acres calculados; no se muestran los nombres de los dueños.",
-  "group": "planning",
-  "category": "landuse",
-  "source": "Delaware County Planning Department / GIS",
-  "view": {
-   "url": "https://gis.delcopa.gov/arcgis/rest/services/Parcels/Parcels_Public_Access/FeatureServer/0",
-   "fields": {
-    "PIN": "parcel_id",
-    "MAPID": "map_id",
-    "CALCULATED": "acres",
-    "TAXYR": "tax_year"
-   },
-   "geometry": "polygon",
-   "min_zoom": 17
-  },
-  "verified": {
-   "date": "2026-10-22",
-   "bbox": [
-    -75.33,
-    39.92,
-    -75.32,
-    39.93
-   ],
-   "features_in_probe": 981
   }
  },
  {
