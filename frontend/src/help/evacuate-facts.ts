@@ -69,7 +69,7 @@ export const EVAC_FACTS = {
       id: "work-county",
       cite: "Cal OES (CalAlerts)",
       en: "If you work in a different county than you live in, you can sign up for alerts in both.",
-      es: "Si trabaja en un condado distinto al que vive, puede inscribirse para recibir alertas en los dos.",
+      es: "Si trabaja en un condado distinto al condado donde vive, puede inscribirse para recibir alertas en los dos.",
     },
     {
       id: "map",

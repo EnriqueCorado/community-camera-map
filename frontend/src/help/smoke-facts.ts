@@ -88,8 +88,8 @@ export const SMOKE_FACTS = {
     {
       id: "x-emergency",
       cite: "8 CCR §5141.1(f)(4)",
-      en: "Emergency work (rescue and evacuation, and utilities, communications and medical work directly helping it): only the rule about offering respirators applies, at any AQI of 151 or more.",
-      es: "Trabajo de emergencia (rescate y evacuación, y servicios públicos, comunicaciones y trabajo médico que lo apoya directamente): solo aplica la regla de ofrecer respiradores, con cualquier AQI de 151 o más.",
+      en: "Emergency work (rescue and evacuation, and utilities, communications and medical work directly helping emergency work or firefighting): only the rule about offering respirators applies, at any AQI of 151 or more.",
+      es: "Trabajo de emergencia (rescate y evacuación, y servicios públicos, comunicaciones y trabajo médico que apoya directamente el trabajo de emergencia o el combate de incendios): solo aplica la regla de ofrecer respiradores, con cualquier AQI de 151 o más.",
     },
   ] satisfies Fact[],
 
@@ -161,7 +161,7 @@ export const SMOKE_FACTS = {
       id: "h-effects",
       cite: "8 CCR §5141.1 Appendix B(a)",
       en: "Fine particles in smoke can irritate the lungs and cause coughing, phlegm, wheezing or trouble breathing. They can also cause worse problems, such as bronchitis, worse asthma and heart failure.",
-      es: "Las partículas finas del humo pueden irritar los pulmones y causar tos, flema, silbido al respirar o dificultad para respirar. También pueden causar problemas más graves, como bronquitis, agudización del asma y falla cardíaca.",
+      es: "Las partículas finas del humo pueden irritar los pulmones y causar tos, flema, silbido al respirar o dificultad para respirar. También pueden causar problemas más graves, como bronquitis, agudización del asma y insuficiencia cardíaca.",
     },
     {
       id: "h-risk",

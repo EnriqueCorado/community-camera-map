@@ -178,15 +178,6 @@ export function SmokeTool({ c, onLegal }: { c: HelpCopy; onLegal: () => void }) 
 
       <h3>{s.reportTitle}</h3>
       <p>{s.reportLead}</p>
-      <div className="hcard">
-        <p className="hdir__meta">{HEAT_FACTS.calOshaLine.name[lang]}</p>
-        <div className="hdir__actions">
-          <Phone number={HEAT_FACTS.calOshaLine.phone} />
-          <ExtLink href={lang === "es" ? HEAT_FACTS.calOshaLine.urlEs : HEAT_FACTS.calOshaLine.url} newTab={c.newTab} hrefLang={lang}>
-            {c.website}
-          </ExtLink>
-        </div>
-      </div>
       <section className="hcard" aria-labelledby="smoke-office">
         <h4 id="smoke-office">{HEAT_FACTS.modestoOffice.name[lang]}</h4>
         <div className="hdir__actions">
@@ -200,6 +191,15 @@ export function SmokeTool({ c, onLegal }: { c: HelpCopy; onLegal: () => void }) 
         </p>
         <p className="hf__hint">{HEAT_FACTS.modestoOffice.hours[lang]}</p>
       </section>
+      <div className="hcard">
+        <p className="hdir__meta">{HEAT_FACTS.calOshaLine.name[lang]}</p>
+        <div className="hdir__actions">
+          <Phone number={HEAT_FACTS.calOshaLine.phone} />
+          <ExtLink href={lang === "es" ? HEAT_FACTS.calOshaLine.urlEs : HEAT_FACTS.calOshaLine.url} newTab={c.newTab} hrefLang={lang}>
+            {c.website}
+          </ExtLink>
+        </div>
+      </div>
       <p>
         <ExtLink href={HEAT_FACTS.complaintPage.url} newTab={c.newTab} hrefLang="en">
           {HEAT_FACTS.complaintPage.name[lang]}

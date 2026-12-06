@@ -291,7 +291,7 @@ export const HEAT_FACTS = {
     },
     {
       id: "one-year",
-      cite: "Lab. Code §98.6",
+      cite: "Lab. Code §98.7(a)(1)",
       en: "If you are punished for complaining, file a retaliation complaint with the Labor Commissioner within 1 year.",
       es: "Si le castigan por quejarse, presente una queja por represalias ante el Comisionado Laboral dentro de 1 año.",
     },

@@ -41,7 +41,7 @@ export const INJURY_FACTS = {
       id: "file",
       cite: "DWC 1; Lab. Code §5401(c)",
       en: "To file a claim, complete the “Employee” section of the form, keep one copy and give the rest to your employer. Do it right away. If you mail it, use first-class or certified mail. Within one working day, your employer must complete the “Employer” section and give you a dated copy.",
-      es: "Para presentar un reclamo, llene la sección del formulario para el “Empleado”, guarde una copia y déle el resto a su empleador. Hágalo de inmediato. Si lo envía por correo, use primera clase o correo certificado. Dentro de un día laboral, su empleador debe llenar la sección para el “Empleador” y darle una copia fechada.",
+      es: "Para presentar un reclamo, llene la sección del formulario para el “Empleado”, guarde una copia y dele el resto a su empleador. Hágalo de inmediato. Si lo envía por correo, use primera clase o correo certificado. Dentro de un día laboral, su empleador debe llenar la sección para el “Empleador” y darle una copia fechada.",
     },
     {
       id: "decision",
@@ -94,8 +94,8 @@ export const INJURY_FACTS = {
     {
       id: "retaliation",
       cite: "Lab. Code §132a",
-      en: "It is illegal for your employer to punish or fire you for having a job injury or illness, for filing a claim, or for testifying in another person’s workers’ comp case. If proven, you may get lost wages, your job back, increased benefits, and costs.",
-      es: "Es ilegal que su empleador le castigue o despida por sufrir una lesión o enfermedad laboral, por presentar un reclamo o por testificar en el caso de compensación de trabajadores de otra persona. De ser probado, usted puede recibir pagos por pérdida de sueldos, reposición del trabajo, aumento de beneficios y gastos.",
+      en: "It is illegal for your employer to punish or fire you for having a job injury or illness, for filing a claim, or for testifying in another person’s workers’ comp case. If proven, you may get lost wages, your job back (federal law can limit getting your job back for some workers), increased benefits, and costs.",
+      es: "Es ilegal que su empleador le castigue o despida por sufrir una lesión o enfermedad laboral, por presentar un reclamo o por testificar en el caso de compensación de trabajadores de otra persona. De ser probado, usted puede recibir pagos por pérdida de sueldos, reposición del trabajo (la ley federal puede limitar la reposición del trabajo para algunos trabajadores), aumento de beneficios y gastos.",
     },
     {
       id: "retaliation-deadline",

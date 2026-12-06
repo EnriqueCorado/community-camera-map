@@ -93,7 +93,7 @@ export const injuryLetter: LetterDef = {
             .filter(Boolean)
             .join(" ")
         : [
-            wantForm && "Please give me the workers’ compensation claim form (DWC 1) and the notice of potential eligibility, which Labor Code section 5401 requires within one working day.",
+            wantForm && "Please give me the workers’ compensation claim form (DWC 1) and the notice of potential eligibility, which Labor Code section 5401 requires the employer to provide within one working day.",
             wantDoctor && "Please tell me which doctor or clinic to go to for treatment of this injury.",
             wantInsurer && "Please give me the name and contact information of your workers’ compensation insurance company.",
           ]
