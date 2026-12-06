@@ -51,7 +51,7 @@ from freshness import carry_in, carry_out, read_json  # noqa: E402 - sibling scr
 
 from app.core.config import get_settings
 from app.layers import service as _registry  # noqa: F401 - loads every pack before one is imported
-from app.layers.national import parity, state_bakes
+from app.layers.national import ca_water, parity, state_bakes
 from app.layers.national.care_compare import WEEKLY as CARE_COMPARE_WEEKLY
 from app.layers.national.help_offices import WEEKLY as HELP_OFFICES_WEEKLY
 from app.layers.national.roads import KEYED
@@ -115,6 +115,7 @@ WEEKLY = (
     "building-permits",  # Census BPS: yearly, by place
     *state_bakes.WEEKLY,  # state child-care lists (Texas is geocoded)
     *SCHOOL_MEALS_WEEKLY,  # free school meals, one file per state (NCES + state lists)
+    *ca_water.WEEKLY,  # CA SAFER water systems, dry wells by tract, WIC stores
 )
 HOURLY = (
     "reservoirs",

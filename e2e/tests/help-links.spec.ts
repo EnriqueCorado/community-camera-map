@@ -26,6 +26,7 @@ import * as CLINICS from "../../frontend/src/help/clinics-facts";
 import * as SMOKE from "../../frontend/src/help/smoke-facts";
 import * as INJURY from "../../frontend/src/help/injury-facts";
 import * as EVACUATE from "../../frontend/src/help/evacuate-facts";
+import * as WATER from "../../frontend/src/help/water-facts";
 
 import { BROWSER_HEADERS, describe, isBotBlockingHost, retryAsBrowser, verdict, type Answer } from "./link-hosts";
 
@@ -72,6 +73,7 @@ function links(): string[] {
     ...JSON.stringify(SMOKE).match(/https:\/\/[^"\s]+/g) ?? [],
     ...JSON.stringify(INJURY).match(/https:\/\/[^"\s]+/g) ?? [],
     ...JSON.stringify(EVACUATE).match(/https:\/\/[^"\s]+/g) ?? [],
+    ...JSON.stringify(WATER).match(/https:\/\/[^"\s]+/g) ?? [],
     ...legal.offices.flatMap((o: { website: string; sources: string[] }) => [o.website, ...o.sources]),
   ];
   return [...new Set(all.filter((u): u is string => !!u && u.startsWith("https://")))].sort();

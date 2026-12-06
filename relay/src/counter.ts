@@ -47,6 +47,7 @@ export const PAGE_IDS = [
   "smoke",
   "injury",
   "evacuate",
+  "water",
 ] as const;
 
 /** Help panel tools in the map app: "<tab>" or "<tab>/<view>" (help/target.ts). */
@@ -73,6 +74,7 @@ export const APP_IDS = [
   "work/smoke",
   "work/injury",
   "medical/evacuate",
+  "medical/water",
 ] as const;
 
 /** Names older copies of the site still send (offline-saved pages and cached

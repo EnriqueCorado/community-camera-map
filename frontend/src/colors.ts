@@ -196,6 +196,11 @@ export const OVERLAY_COLOR: Record<string, string> = {
   "truck-parking": "#334155",
   "poor-bridges": "#b91c1c",
   ports: "#0e7490",
+  // California water, heat and WIC (backend national/ca_water.py, state_layers/ca-health.json)
+  "ca-water-systems-at-risk": "#b91c1c",
+  "ca-dry-wells": "#c2410c",
+  "ca-wic-stores": "#7c3aed",
+  "ca-heat-score": "#ea580c",
 };
 
 // CalEnviroScreen overall percentile ramp (green = low burden, red = high).
@@ -490,4 +495,14 @@ export function classesColor(c: ClassesSpec, fallback: string): unknown {
     if (vals.length) arms.push(vals.length === 1 ? vals[0] : vals, it.color);
   }
   return arms.length ? ["match", key, ...arms, c.other ?? fallback] : c.other ?? fallback;
+}
+
+/** The legend label of a feature's value in a categorical layer ("2" -> "2 Moderate"),
+ *  or the raw value when it isn't one of the classes. */
+export function classLabel(c: ClassesSpec | null | undefined, value: unknown, lang: "en" | "es"): string {
+  const v = value == null ? "" : String(value).trim();
+  if (!c || !v) return v;
+  const key = c.prefix ? v.slice(0, 1).toUpperCase() : v;
+  const it = c.items.find((i) => i.values.some((x) => (c.prefix ? x.slice(0, 1).toUpperCase() : x) === key));
+  return it ? (lang === "es" ? it.label_es : it.label) : v;
 }

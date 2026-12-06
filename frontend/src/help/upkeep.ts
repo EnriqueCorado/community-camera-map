@@ -22,6 +22,7 @@ import { CLINICS_CHECKED, CLINICS_RECHECK } from "./clinics-facts";
 import { SMOKE_CHECKED } from "./smoke-facts";
 import { INJURY_CHECKED } from "./injury-facts";
 import { EVAC_CHECKED } from "./evacuate-facts";
+import { WATER_CHECKED, WATER_RECHECK } from "./water-facts";
 import { addDays } from "./dates";
 
 export interface UpkeepItem {
@@ -150,6 +151,12 @@ export function upkeepItems(): UpkeepItem[] {
       task: "Re-check the clinic finder (clinics-facts.ts CLINICS): every site's address, phone and hours on gvhc.org and lumirahealthcare.com, new or closed sites in HRSA's data for Stanislaus (FIPS 06099), Planned Parenthood Modesto, the county IHCP and immunization pages; then move CLINICS_RECHECK six months ahead.",
       source: "https://gisportal.hrsa.gov/server/rest/services/HealthCareFacilities/HealthCareFacilities/MapServer/18",
     },
+    {
+      id: "water-programs",
+      due: WATER_RECHECK,
+      task: "Re-check the drinking water tool (water-facts.ts): the State Water Board's Well Testing Program Directory for Stanislaus (Valley Water Collaborative and Self-Help Enterprises phones, emails and areas), the DDW district office map (Stockton District 10), the boil-water and do-not-use templates and Unsafe Water Notice Guidance, the AB 2454 rental well page, and the yearly report (CCR) deadline; then move WATER_RECHECK six months ahead.",
+      source: "https://www.waterboards.ca.gov/drinking_water/certlic/drinkingwater/private-domestic-well-testing.html",
+    },
     ...(Object.entries(TABLES) as [string, IncomeTable][]).map(([id, t]) => ({
       id: `benefits-${id}`,
       due: after(t.graceUntil ?? t.to, 1),
@@ -178,6 +185,7 @@ export function upkeepItems(): UpkeepItem[] {
         ["smoke", SMOKE_CHECKED],
         ["injury", INJURY_CHECKED],
         ["evacuate", EVAC_CHECKED],
+        ["water", WATER_CHECKED],
       ] as const
     ).map(([id, checked]) => ({
       id: `yearly-${id}`,

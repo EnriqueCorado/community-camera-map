@@ -34,6 +34,7 @@ export const PAGES = {
   smoke: { target: { tab: "work", view: "smoke" }, slug: { en: "smoke-at-work", es: "humo-en-el-trabajo" } },
   injury: { target: { tab: "work", view: "injury" }, slug: { en: "hurt-at-work", es: "lesion-en-el-trabajo" } },
   evacuate: { target: { tab: "medical", view: "evacuate" }, slug: { en: "evacuation-plan", es: "plan-de-evacuacion" } },
+  water: { target: { tab: "medical", view: "water" }, slug: { en: "drinking-water", es: "agua-potable" } },
 } as const satisfies Record<string, { target: HelpTarget; slug: Bilingual }>;
 
 export type PageId = keyof typeof PAGES;
@@ -76,6 +77,7 @@ export const START_CHOICES: readonly { page: PageId; label: Bilingual }[] = [
   { page: "smoke", label: { en: "There’s wildfire smoke where I work", es: "Hay humo de incendios donde trabajo" } },
   { page: "injury", label: { en: "I got hurt or sick because of my job", es: "Me lastimé o me enfermé por mi trabajo" } },
   { page: "evacuate", label: { en: "I want to be ready if we have to evacuate", es: "Quiero estar listo por si tenemos que evacuar" } },
+  { page: "water", label: { en: "Is my tap or well water safe to drink?", es: "¿Es segura para tomar el agua de mi llave o de mi pozo?" } },
 ];
 
 /** Short links, easy to say out loud or write on a whiteboard: /h/<slug>/
@@ -128,6 +130,8 @@ export const SHORT_LINKS: readonly { slug: string; page: PageId | "home"; lang: 
   { slug: "lesion", page: "injury", lang: "es" },
   { slug: "evacuate", page: "evacuate", lang: "en" },
   { slug: "evacuar", page: "evacuate", lang: "es" },
+  { slug: "water", page: "water", lang: "en" },
+  { slug: "agua", page: "water", lang: "es" },
 ];
 
 export const SHORT_DIR = "h";

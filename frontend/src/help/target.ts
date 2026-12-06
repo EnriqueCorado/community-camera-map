@@ -4,7 +4,7 @@ export type HelpTab = "medical" | "rent" | "work" | "benefits" | "immigration" |
 export const HELP_TABS: HelpTab[] = ["medical", "rent", "work", "benefits", "immigration", "legal"];
 
 /** The tools inside the tabs that have more than one (the chips under the tabs). */
-export const MEDICAL_VIEWS = ["bills", "clinics", "evacuate"] as const;
+export const MEDICAL_VIEWS = ["bills", "clinics", "evacuate", "water"] as const;
 export const RENT_VIEWS = ["rent", "eviction", "repairs", "deposit", "mobile"] as const;
 export const WORK_VIEWS = ["wages", "heat", "smoke", "injury"] as const;
 export const BENEFITS_VIEWS = ["screener", "medi-cal", "taxes", "utilities"] as const;

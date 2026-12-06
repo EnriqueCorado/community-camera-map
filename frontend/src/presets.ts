@@ -17,7 +17,7 @@ export const VOTING_SITE = /(polling|poll-sites|vote-centers|voting-locations|ea
 export const PRESETS: Preset[] = [
   { id: "wildfire", label: "presetWildfire", overlays: ["wildfire", "wildfire-perimeters", "fire-hotspots-usa", "smoke-forecast", "fire-weather", "fire-cameras", "air-quality"] },
   { id: "flood", label: "presetFlood", overlays: ["flood", "river-gauges", "rain-radar", "weather-alerts", "sandbags", "shelters"] },
-  { id: "heat", label: "presetHeat", overlays: ["heat-risk", "cooling-centers", "weather-now", "air-quality"], stateLayers: /(cooling|warming)/ },
+  { id: "heat", label: "presetHeat", overlays: ["heat-risk", "cooling-centers", "weather-now", "air-quality"], stateLayers: /(cooling|warming|heat-score)/ },
   { id: "health", label: "presetHealth", overlays: ["health-uninsured", "clinics", "hospitals", "pharmacies", "snap-stores", "food-banks", "wastewater"] },
   { id: "commute", label: "presetCommute", overlays: ["lane-closures", "message-signs", "road-weather", "buses", "fatal-crashes"] },
   { id: "voting", label: "presetVoting", overlays: ["voting"], stateLayers: VOTING_SITE },

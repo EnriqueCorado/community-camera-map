@@ -36,6 +36,8 @@ import { CA_CREDITS, FED_CREDITS, TAX_PLACES, TAX_SEASON, TAXES_CHECKED, TAXES_F
 import { TAXES_COPY } from "../help/taxes-copy";
 import { UTIL_CHECKED, UTIL_CONTACTS, UTIL_FACTS, UTIL_SOURCES } from "../help/utilities-facts";
 import { UTILITIES_COPY } from "../help/utilities-copy";
+import { WATER_CHECKED, WATER_CONTACTS, WATER_FACTS, WATER_SOURCES } from "../help/water-facts";
+import { WATER_COPY } from "../help/water-copy";
 import { longDate } from "../help/dates";
 import { LOCALE } from "../i18n";
 import { SMOKE_CHECKED, SMOKE_FACTS } from "../help/smoke-facts";
@@ -79,7 +81,8 @@ export type ToolId =
   | "court"
   | "smoke"
   | "injury"
-  | "evacuate";
+  | "evacuate"
+  | "water";
 
 /** A line in a section. `esEn`: an English part shown first on the Spanish page
  *  (marked lang="en"), e.g. the official civics question the officer asks. */
@@ -723,6 +726,37 @@ export const TOOLS: readonly ToolPage[] = [
     places: [EVAC_FACTS.county],
     sources: EVAC_FACTS.sources,
     checked: EVAC_CHECKED,
+  },
+  {
+    id: "water",
+    group: "health",
+    slug: { en: "drinking-water", es: "agua-potable" },
+    target: { tab: "medical", view: "water" },
+    name: { en: WATER_COPY.en.title, es: WATER_COPY.es.title },
+    summary: {
+      en: "Find your water system and its test results, what “failing” and “at risk” ratings mean, boil-water and do-not-drink notices, and free testing for private wells in Stanislaus County.",
+      es: "Encuentre su sistema de agua y sus resultados de pruebas, qué quieren decir los niveles de “falla” y “en riesgo”, los avisos de hervir el agua o de no tomarla, y pruebas gratis para pozos privados en el condado de Stanislaus.",
+    },
+    intro: {
+      en: `${WATER_COPY.en.lead} ${WATER_COPY.en.emergencyTitle} ${WATER_COPY.en.emergencyText}`,
+      es: `${WATER_COPY.es.lead} ${WATER_COPY.es.emergencyTitle} ${WATER_COPY.es.emergencyText}`,
+    },
+    groups: [
+      group({ en: WATER_COPY.en.findTitle, es: WATER_COPY.es.findTitle }, WATER_FACTS.find),
+      group({ en: WATER_COPY.en.riskTitle, es: WATER_COPY.es.riskTitle }, WATER_FACTS.risk),
+      group({ en: WATER_COPY.en.noticesTitle, es: WATER_COPY.es.noticesTitle }, WATER_FACTS.notices),
+      group({ en: WATER_COPY.en.wellsTitle, es: WATER_COPY.es.wellsTitle }, WATER_FACTS.wells),
+      group({ en: WATER_COPY.en.rentersTitle, es: WATER_COPY.es.rentersTitle }, WATER_FACTS.renters),
+    ],
+    sections: [
+      {
+        title: { en: "Good to know", es: "Bueno saber" },
+        items: [{ en: WATER_COPY.en.notAdvice, es: WATER_COPY.es.notAdvice }],
+      },
+    ],
+    places: Object.values(WATER_CONTACTS),
+    sources: WATER_SOURCES,
+    checked: WATER_CHECKED,
   },
 ];
 
