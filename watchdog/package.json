@@ -6,7 +6,7 @@
   "description": "Cloudflare Worker cron: starts the Pages workflow when the live data gets old, and keeps an issue open while it is stale.",
   "engines": { "node": ">=23.6" },
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "deploy": "wrangler deploy"
   },

@@ -96,6 +96,7 @@ export async function readLiveAt(fetchFn: Fetch, metaUrl: string, now: number): 
     // A fresh query string skips the Pages CDN's 10-minute cache.
     const res = await fetchFn(`${metaUrl}${sep}t=${Math.floor(now / 1000)}`, {
       headers: { "User-Agent": "community-camera-map-watchdog" },
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) return null;
     text = await res.text();
@@ -136,6 +137,8 @@ function github(fetchFn: Fetch, cfg: Config): GitHub {
         ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      // A hung request shouldn't use up the whole cron run.
+      signal: AbortSignal.timeout(10_000),
     });
   return {
     call,

@@ -86,12 +86,36 @@ _PUBLIC_OWNERS = {"LOCAL", "STATE GOVERNMENT", "FEDERAL GOVERNMENT", "MIXED (PUB
 # A private system's name is shown only when it names a business or an
 # institution; "SMITH WATER SYSTEM" is not enough ("WATER" alone doesn't count).
 _ORG_NAME = re.compile(
-    r"\b(MUTUAL|COMPANY|CO|INC|LLC|CORP|CORPORATION|ASSN|ASSOC|ASSOCIATION|HOA|"
-    r"DISTRICT|DIST|CSD|PUD|MWC|MOBILE ?HOMES?|MOBILEHOME|MHP|MHC|MHRV|RV|PARK|"
-    r"ESTATES|APTS|APARTMENTS|VILLAGE|SCHOOLS?|UNIFIED|ACADEMY|CHURCH|MANOR|"
-    r"TRACT|CAMP|CENTER|COLLEGE|PRESCHOOL|DAYCARE|HOSPITAL|MOTEL|RESORT|MARINA|"
-    r"CITY|TOWN|COUNTY|COMMUNITY|SUBDIVISION|COOP|COOPERATIVE|UTILITY|UTILITIES)\b"
+    r"\b(MUTUAL|COMPANY|INC|LLC|CORP|CORPORATION|ASSN|ASSOC|ASSOCIATION|HOA|"
+    r"DISTRICT|DIST|CSD|PUD|MWC|MOBILE ?HOMES?|MOBILEHOME|MHP|MHC|MHRV|"
+    r"APTS|APARTMENTS|SCHOOLS?|UNIFIED|ACADEMY|CHURCH|CENTER|COLLEGE|PRESCHOOL|"
+    r"DAYCARE|HOSPITAL|MOTEL|RESORT|MARINA|COUNTY|SUBDIVISION|COOP|COOPERATIVE|"
+    r"UTILITY|UTILITIES)\b"
 )
+# Weaker words also follow family names ("SMITH ESTATES", "JONES TRACT"), so they
+# count only after at least two other words ("OAK GROVE ESTATES") or first.
+_WEAK_ORG_WORDS = {
+    "CO",
+    "RV",
+    "PARK",
+    "ESTATES",
+    "VILLAGE",
+    "MANOR",
+    "TRACT",
+    "CAMP",
+    "CITY",
+    "TOWN",
+    "COMMUNITY",
+}
+
+
+def _names_an_org(name: str) -> bool:
+    if _ORG_NAME.search(name):
+        return True
+    words = re.findall(r"[A-Z0-9']+", name)
+    return any(w in _WEAK_ORG_WORDS and i != 1 for i, w in enumerate(words))
+
+
 PRIVATE_NAME = "Small private water system"
 
 
@@ -100,7 +124,7 @@ def safer_name(row: dict) -> str:
     owner = _clean(row.get("OWNER_TYPE")).upper()
     if not name:
         return PRIVATE_NAME
-    if owner in _PUBLIC_OWNERS or _ORG_NAME.search(name):
+    if owner in _PUBLIC_OWNERS or _names_an_org(name):
         return name
     return PRIVATE_NAME
 

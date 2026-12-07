@@ -11,6 +11,9 @@ export default defineConfig({
     headless: true,
     viewport: { width: 1280, height: 860 },
     screenshot: "only-on-failure",
+    // Transitions off (the site honors this): contrast checks never see a
+    // half-faded button.
+    reducedMotion: "reduce",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
 });

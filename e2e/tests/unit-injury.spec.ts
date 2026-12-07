@@ -29,7 +29,7 @@ test.describe("notice letter", () => {
     expect(t).toContain("I slipped on a wet floor and hurt my right wrist and lower back.");
     expect(t).toContain("written notice of the injury under Labor Code section 5400");
     expect(t).toContain("claim form (DWC 1)");
-    expect(t).toContain("section 5401 requires within one working day");
+    expect(t).toContain("section 5401 requires the employer to provide within one working day");
     expect(t).toContain("which doctor or clinic");
     expect(t).not.toContain("insurance company");
     expect(t).toContain("Dear Supervisor Lee:");

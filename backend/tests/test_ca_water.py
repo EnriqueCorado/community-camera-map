@@ -99,6 +99,10 @@ def test_safer_keeps_failing_and_at_risk_community_systems_and_schools():
         ("COBLES CORNER", "PRIVATE", False),
         ("BUEHNER WATER SYSTEM", "PRIVATE", False),  # "WATER" alone isn't a business
         ("JOHN SMITH", "PRIVATE", False),
+        ("SMITH ESTATES", "PRIVATE", False),  # a family name before a weak word
+        ("JONES TRACT WATER SYSTEM", "PRIVATE", False),
+        ("OAK GROVE ESTATES", "PRIVATE", True),
+        ("SMITH'S RV PARK", "PRIVATE", True),
         ("", "LOCAL", False),
     ],
 )
