@@ -253,6 +253,8 @@ jobs:
     # fail: their data is optional, and the live layers must still deploy.
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
+    # A hung step must not hold the pages concurrency group for hours.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -385,6 +387,15 @@ jobs:
       # so the hourly/daily cache above is untouched; without a cached copy the
       # committed files are used. Bump the key (v1 -> v2) when a committed
       # fix to these files must go live before the next Monday refresh.
+      # When each weekly list last failed or timed out (refresh_live.py puts
+      # those at the back of the queue). Its own cache, so the service-list
+      # cache above keeps its key.
+      - name: Restore weekly attempt times
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: frontend/public/data/layer_attempts.json
+          key: weekly-attempts-v1-${{ github.run_id }}
+          restore-keys: weekly-attempts-v1-
       - name: Restore weekly service lists
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -486,6 +497,12 @@ jobs:
           python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" weekly
           uv run --locked python scripts/refresh_live.py --weekly --budget 1500 --layer-timeout 600
           python3 scripts/freshness.py mark --state ../live-state --at "$PLAN_NOW" --ok weekly
+      - name: Save weekly attempt times
+        if: ${{ !cancelled() && steps.weekly.outcome != 'skipped' && hashFiles('frontend/public/data/layer_attempts.json') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: frontend/public/data/layer_attempts.json
+          key: weekly-attempts-v1-${{ github.run_id }}
       - name: Save weekly service lists
         if: steps.weekly.outcome != 'skipped'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0

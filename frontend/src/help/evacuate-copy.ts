@@ -1,3 +1,4 @@
+import { TAB_LABELS } from "./tab-labels";
 // Wording for "Ready to evacuate", per language. What the plan asks is in
 // evacuate.ts; the cited facts in evacuate-facts.ts.
 import type { Lang } from "../i18n";
@@ -50,7 +51,7 @@ export interface EvacuateCopy {
 }
 
 const en: EvacuateCopy = {
-  view: "Ready to evacuate",
+  view: TAB_LABELS.evacuate.en,
   title: "Make a household evacuation plan",
   lead: "Fire, flood or another emergency can mean leaving home fast. Sign up for alerts, know what an evacuation order means, and make a plan with meeting places, medicines and a go-bag list. Then print it. Free, with no sign-up.",
   emergency: "In danger right now? Call 911. If you are told to leave, leave.",
@@ -95,7 +96,7 @@ const en: EvacuateCopy = {
 };
 
 const es: EvacuateCopy = {
-  view: "Listos para evacuar",
+  view: TAB_LABELS.evacuate.es,
   title: "Haga un plan de evacuación para su hogar",
   lead: "Un incendio, una inundación u otra emergencia puede obligarle a salir de su casa rápido. Inscríbase para recibir alertas, sepa qué significa una orden de evacuación, y haga un plan con lugares de encuentro, medicamentos y una lista para su mochila de emergencia. Luego imprímalo. Gratis, sin registrarse.",
   emergency: "¿Está en peligro ahora? Llame al 911. Si le dicen que salga, salga.",

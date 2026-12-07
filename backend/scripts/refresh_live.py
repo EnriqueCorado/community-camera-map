@@ -132,21 +132,43 @@ HOURLY = (
 
 # Exit status when --budget ran out before every layer was tried.
 BUDGET_SPENT = 3
+# A layer left out by the budget still counts as done when it was tried (or
+# refreshed) this recently: the weekly lists rotate across runs.
+TRIED_WITHIN = 6 * 24 * 3600
+
+
+def _stamp(table: dict, name: str) -> float:
+    try:
+        v = float(table.get(name, 0))
+    except (TypeError, ValueError):
+        return 0.0
+    return v if math.isfinite(v) else 0.0
+
+
+def last_touched(name: str) -> float:
+    """The later of a layer's last refresh (layer_times.json) and its last
+    failed or timed-out attempt (layer_attempts.json)."""
+    times = read_json(OUT / "layer_times.json", {})
+    attempts = read_json(OUT / "layer_attempts.json", {})
+    return max(_stamp(times, name), _stamp(attempts, name))
 
 
 def oldest_first(names: tuple[str, ...]) -> tuple[str, ...]:
-    """`names` by their last refresh time (layer_times.json), never-refreshed
-    first; ties keep their order."""
-    times = read_json(OUT / "layer_times.json", {})
+    """`names` by when they were last refreshed or tried, never-touched first;
+    ties keep their order. A layer that keeps failing goes to the back instead
+    of using the budget first on every run."""
+    return tuple(sorted(names, key=last_touched))
 
-    def t(name: str) -> float:
-        try:
-            v = float(times.get(name, 0))
-        except (TypeError, ValueError):
-            return 0.0
-        return v if math.isfinite(v) else 0.0
 
-    return tuple(sorted(names, key=t))
+def record_attempts(names: list[str]) -> None:
+    if not names:
+        return
+    path = OUT / "layer_attempts.json"
+    attempts = read_json(path, {})
+    now = time.time()
+    for n in names:
+        attempts[n] = now
+    path.write_text(json.dumps(attempts, indent=0, sort_keys=True))
 
 
 async def main(
@@ -162,6 +184,7 @@ async def main(
     by_name = {c["name"]: c for c in catalog}
     ok = 0
     refreshed: list[str] = []
+    failed: list[str] = []
     async with httpx.AsyncClient(
         timeout=60.0, headers={"User-Agent": "community-camera-map/refresh"}, follow_redirects=True
     ) as client:
@@ -193,9 +216,11 @@ async def main(
                     break
                 limit = f" after {cap:.0f} s" if cap is not None else ""
                 print(f"  keep {name} (timed out{limit})")
+                failed.append(name)
                 continue
             except Exception as exc:  # noqa: BLE001 - keep the last good file
                 print(f"  keep {name} (refresh failed: {type(exc).__name__})")
+                failed.append(name)
                 continue
             (OUT / "layers" / f"{name}.geojson").write_bytes(body)
             if name in by_name:
@@ -206,6 +231,7 @@ async def main(
             print(f"  {name}: {n} features")
     catalog_path.write_text(json.dumps(catalog, separators=(",", ":")))
     record_layer_times(refreshed)
+    record_attempts(failed)
     fast = [n for n in names if n in FAST]
     # Only claim "live" when most of the live layers refreshed: one source
     # working while the rest fail must not hide an outage from the alarm.
@@ -220,7 +246,11 @@ async def main(
             f"::warning::refresh budget ({budget:.0f} s) spent; {len(left_out)} layers left "
             f"for the next run: {', '.join(left_out)}"
         )
-        return BUDGET_SPENT
+        # Done when every layer left out was refreshed or tried in a recent
+        # run: otherwise a set slower than one budget would never finish.
+        cutoff = time.time() - TRIED_WITHIN
+        if any(last_touched(n) < cutoff for n in left_out):
+            return BUDGET_SPENT
     return 0
 
 

@@ -42,3 +42,4 @@ frontend/public/data/alpr/
 relay/.agents/
 relay/.claude/
 relay/skills-lock.json
+frontend/public/data/layer_attempts.json

@@ -3,7 +3,7 @@ import type { HelpCopy } from "../../help/copy";
 import type { MedicalView } from "../../help/target";
 import { MedicalHelp } from "./MedicalHelp";
 import { useI18n } from "../../i18n";
-import { EVACUATE_COPY } from "../../help/evacuate-copy";
+import { TAB_LABELS } from "../../help/tab-labels";
 
 // The clinic list loads only when opened.
 const ClinicsTool = lazy(() => import("./ClinicsTool").then((m) => ({ default: m.ClinicsTool })));
@@ -39,7 +39,7 @@ export function MedicalTab({
   const views: [MedicalView, string][] = [
     ["bills", c.medicalViewBills],
     ["clinics", c.medicalViewClinics],
-    ["evacuate", EVACUATE_COPY[lang].view],
+    ["evacuate", TAB_LABELS.evacuate[lang]],
     ["water", c.medicalViewWater],
   ];
   return (

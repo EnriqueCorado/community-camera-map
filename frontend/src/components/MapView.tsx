@@ -2058,6 +2058,14 @@ const ROAD_IMPACT_KEYS: Record<string, Key> = {
   "temporary-traffic-signal": "impactSignal",
 };
 
+/** Fixed English values baked into the CA water files (_ca_water_parse.py),
+ *  shown in the reader's language. */
+const BAKED_VALUES: Record<string, Parameters<TFn>[0]> = {
+  "Community water system": "valueCommunityWater",
+  School: "valueSchoolWater",
+  "Small private water system": "valuePrivateWater",
+};
+
 type InfoRow = [Parameters<TFn>[0], string];
 /** Simple layers: which properties to show, in order. "_today" = today's hours;
  *  "~prop" = the value's legend label from the layer's classes ("2" -> "2 Moderate");
@@ -2806,6 +2814,12 @@ function overlayPopup(info: LayerInfo, p: Record<string, unknown>, i18n: I18nSta
     }
     case "info": {
       const spec = INFO_FIELDS[info.name] ?? { rows: [] };
+      const baked = (v: string) => {
+        if (!info.name.startsWith("ca-")) return v;
+        if (BAKED_VALUES[v]) return t(BAKED_VALUES[v]);
+        const tract = /^Census Tract (\S+)$/.exec(v);
+        return tract ? t("valueCensusTract", { n: tract[1]! }) : v;
+      };
       const value = (prop: string) =>
         prop === "_today"
           ? str(p[DAY_KEYS[new Date().getDay()]!])
@@ -2817,10 +2831,10 @@ function overlayPopup(info: LayerInfo, p: Record<string, unknown>, i18n: I18nSta
             ? fmt(p[prop.slice(1)])
             : p[prop] === "yes" || p[prop] === "no"
               ? yn(p[prop])
-              : str(p[prop]);
+              : baked(str(p[prop]));
       return {
         ...base,
-        title: str(p[spec.titleFrom ?? "name"]) || kind,
+        title: baked(str(p[spec.titleFrom ?? "name"])) || kind,
         rows: [
           ...spec.rows.map(([k, prop]): PopupRow => (k === "rowPhone" ? [t(k), value(prop), "tel"] : [t(k), value(prop)])),
           ...(spec.note ? [[t("rowNote"), t(spec.note)] as PopupRow] : []),

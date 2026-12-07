@@ -170,6 +170,24 @@ test("fresh again: comments and closes the issue", async () => {
   assert.deepEqual(close!.body, { state: "closed", state_reason: "completed" });
 });
 
+test("closes before commenting, so a failed comment isn't repeated every check", async () => {
+  const { fetchFn, calls } = fakeFetch({ meta: liveAt(10), issues: [{ number: 7, title: TITLE }] });
+  await runWatchdog(ENV, fetchFn, NOW);
+  const order = githubCalls(calls).map((c) => `${c.method} ${c.url.split("?")[0]!.split("/").slice(-2).join("/")}`);
+  assert.ok(order.indexOf("PATCH issues/7") < order.indexOf("POST 7/comments"), order.join(", "));
+});
+
+test("an open issue stays open until the data is 10 minutes under the stale age", async () => {
+  const issues = [{ number: 7, title: TITLE }];
+  const hovering = fakeFetch({ meta: liveAt(175), issues });
+  assert.equal((await runWatchdog(ENV, hovering.fetchFn, NOW)).issue, "updated");
+  const fresh = fakeFetch({ meta: liveAt(165), issues });
+  assert.equal((await runWatchdog(ENV, fresh.fetchFn, NOW)).issue, "closed");
+  // Without an open issue, 175 minutes is not stale yet.
+  const none = fakeFetch({ meta: liveAt(175) });
+  assert.equal((await runWatchdog(ENV, none.fetchFn, NOW)).issue, "none");
+});
+
 test("unreadable meta.json: dispatches, leaves any issue alone, reports an error", async () => {
   for (const f of [
     { metaThrows: true },

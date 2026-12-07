@@ -132,6 +132,11 @@ def load_tiers(state: Path, now: float | None = None) -> dict[str, float]:
     for k, v in raw.items():
         if (t := _sane(v, now)) is not None:
             out[str(k)] = t
+    # State saved before "<tier>:ok" existed: its last run counts as finished
+    # (otherwise the first run after the upgrade redoes a finished tier).
+    for tier in RETRY_AFTER:
+        if tier in out and f"{tier}:ok" not in raw:
+            out[f"{tier}:ok"] = out[tier]
     return out
 
 
@@ -146,6 +151,10 @@ def mark(
         if n not in TIERS and n != "history":
             raise ValueError(f"unknown tier {n!r}")
         tiers[f"{n}:ok" if ok else n] = t
+        if not ok and n in RETRY_AFTER:
+            # "Never finished" (0), so load_tiers doesn't take this new state
+            # for one saved before ":ok" existed.
+            tiers.setdefault(f"{n}:ok", 0.0)
     write_json(state / "tiers.json", tiers)
     return tiers
 
@@ -185,8 +194,10 @@ def plan(
         else:
             ok = tiers.get(f"{tier}:ok")
             unfinished = tier in RETRY_AFTER and (ok is None or ok < last)
+            # Retries wait for a scheduled or manual run: a watchdog dispatch
+            # (auto) is there to ship fresh live data, not to hold it back.
             out[tier] = last < last_slot(TIER_CRON[tier], now) or (
-                unfinished and now - last >= RETRY_AFTER[tier]
+                unfinished and not auto and now - last >= RETRY_AFTER[tier]
             )
     today = dt.datetime.fromtimestamp(now, dt.UTC)
     last_h = tiers.get("history")

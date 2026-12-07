@@ -22,7 +22,7 @@ export const PRESETS: Preset[] = [
   { id: "commute", label: "presetCommute", overlays: ["lane-closures", "message-signs", "road-weather", "buses", "fatal-crashes"] },
   { id: "voting", label: "presetVoting", overlays: ["voting"], stateLayers: VOTING_SITE },
   { id: "growth", label: "presetGrowth", overlays: ["housing-proposals", "new-homes", "ceqa-projects"] },
-  { id: "evacuate", label: "presetEvacuate", overlays: ["open-shelters", "lane-closures", "river-gauges", "weather-alerts", "wildfire-perimeters"], stateLayers: /evacuation-zones/ },
+  { id: "evacuate", label: "presetEvacuate", overlays: ["open-shelters", "lane-closures", "river-gauges", "weather-alerts", "wildfire-perimeters"], stateLayers: /evac/ },
 ];
 
 /** Overlay state for a preset: exactly its layers on (only ones that exist),

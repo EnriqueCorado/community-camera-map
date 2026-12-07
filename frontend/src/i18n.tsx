@@ -675,6 +675,10 @@ const en = {
   noteDryWells: "Reporting is voluntary: many dry wells are never reported.",
   noteHeatScore: "0 low, 1 mild, 2 moderate, 3 high, 4 severe, compared with what is normal here.",
   noteWicCall: "Call the store to check before you go.",
+  valueCommunityWater: "Community water system",
+  valueSchoolWater: "School",
+  valuePrivateWater: "Small private water system",
+  valueCensusTract: "Census tract {n}",
 } as const;
 
 export type Key = keyof typeof en;
@@ -1349,6 +1353,10 @@ const es: Record<Key, string> = {
   noteDryWells: "Reportar es voluntario: muchos pozos secos nunca se reportan.",
   noteHeatScore: "0 bajo, 1 leve, 2 moderado, 3 alto, 4 severo, comparado con lo normal aquí.",
   noteWicCall: "Llame a la tienda para confirmar antes de ir.",
+  valueCommunityWater: "Sistema de agua comunitario",
+  valueSchoolWater: "Escuela",
+  valuePrivateWater: "Sistema de agua privado pequeño",
+  valueCensusTract: "Sector censal {n}",
 };
 
 const DICTS: Record<Lang, Record<Key, string>> = { en, es };

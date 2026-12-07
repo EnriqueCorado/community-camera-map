@@ -7,7 +7,9 @@ import { registerLayerTitles } from "../i18n";
  *  site splits them out; the dev API lists everything up front). Non-fatal:
  *  on error the map just has fewer overlays. A failed state is asked for
  *  again the next time the set of states on screen changes. */
-export function useLayers(): { layers: LayerInfo[]; ensureStates: (codes: string[]) => void } {
+/** `reload` changes when the error screen's "Try again" is pressed: a catalog
+ *  that failed to load (dropped connection) is fetched again. */
+export function useLayers(reload = 0): { layers: LayerInfo[]; ensureStates: (codes: string[]) => void } {
   const [base, setBase] = useState<LayerInfo[]>([]);
   const [ready, setReady] = useState(false);
   const [byState, setByState] = useState<Record<string, LayerInfo[]>>({});
@@ -15,6 +17,7 @@ export function useLayers(): { layers: LayerInfo[]; ensureStates: (codes: string
   const asked = useRef(new Set<string>());
 
   useEffect(() => {
+    if (ready) return; // loaded already: nothing to retry
     let cancelled = false;
     api
       .listLayers()
@@ -31,7 +34,8 @@ export function useLayers(): { layers: LayerInfo[]; ensureStates: (codes: string
     return () => {
       cancelled = true;
     };
-  }, []);
+    // Runs on mount and on "Try again" (not when `ready` flips).
+  }, [reload]);
 
   const ensureStates = useCallback(
     (codes: string[]) => {

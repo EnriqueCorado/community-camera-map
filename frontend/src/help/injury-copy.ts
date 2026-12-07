@@ -1,3 +1,4 @@
+import { TAB_LABELS } from "./tab-labels";
 // Wording for "Hurt at work", written per language. Legal facts and their
 // citations live in injury-facts.ts; the notice letter in injury-letter.ts.
 import type { Lang } from "../i18n";
@@ -22,7 +23,7 @@ export interface InjuryCopy {
 }
 
 const en: InjuryCopy = {
-  view: "Hurt at work",
+  view: TAB_LABELS.injury.en,
   lead: "If you got hurt or sick because of your job, workers’ compensation pays for your medical care and part of your lost wages. Here are the steps, the deadlines, and a letter to report your injury in writing.",
   emergency: "Badly hurt? Call 911 or go to the emergency room first. Report the injury after.",
   call911: "Call 911",
@@ -40,7 +41,7 @@ const en: InjuryCopy = {
 };
 
 const es: InjuryCopy = {
-  view: "Lesión en el trabajo",
+  view: TAB_LABELS.injury.es,
   lead: "Si se lastimó o se enfermó por su trabajo, la compensación de trabajadores paga su atención médica y parte de los sueldos que pierda. Aquí están los pasos, los plazos y una carta para avisar de su lesión por escrito.",
   emergency: "¿Está muy lastimado? Llame al 911 o vaya primero a la sala de emergencias. Avise de la lesión después.",
   call911: "Llamar al 911",

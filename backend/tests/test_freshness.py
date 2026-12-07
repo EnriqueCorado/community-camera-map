@@ -193,11 +193,35 @@ def test_unfinished_weekly_is_retried_after_12_hours(tmp_path):
     # The CLI records both with the plan time.
     at = str(attempt)
     assert freshness.main(["mark", "--state", str(tmp_path), "--at", at, "weekly"]) == 0
-    assert freshness.load_tiers(tmp_path) == {"weekly": attempt}
+    assert freshness.load_tiers(tmp_path) == {"weekly": attempt, "weekly:ok": 0.0}
+    assert freshness.plan(freshness.load_tiers(tmp_path), attempt + 12 * H, "schedule")["weekly"]
     assert freshness.main(["mark", "--state", str(tmp_path), "--at", at, "--ok", "weekly"]) == 0
     assert freshness.load_tiers(tmp_path) == {"weekly": attempt, "weekly:ok": attempt}
     with pytest.raises(ValueError):
         freshness.mark(tmp_path, ["fortnightly"], NOW, ok=True)
+
+
+def test_state_from_before_ok_marks_counts_as_finished(tmp_path):
+    """A cache saved before "<tier>:ok" existed: its weekly run counts as done,
+    so the first run after the upgrade doesn't redo a finished weekly."""
+    last = NOW - 10 * H
+    freshness.write_json(tmp_path / "tiers.json", {"weekly": last, "daily": last})
+    tiers = freshness.load_tiers(tmp_path, NOW)
+    assert tiers["weekly:ok"] == last
+    assert not freshness.plan(tiers, NOW + 13 * H, "schedule")["weekly"]
+    # The next attempt keeps that "finished" time, so if it fails it's retried.
+    freshness.mark(tmp_path, ["weekly"], NOW)
+    tiers = freshness.load_tiers(tmp_path, NOW)
+    assert tiers["weekly:ok"] == last
+    assert freshness.plan(tiers, NOW + 12 * H, "schedule")["weekly"]
+
+
+def test_watchdog_dispatches_never_start_a_weekly_retry():
+    attempt = NOW - 13 * H
+    tiers = {"weekly": attempt, "weekly:ok": 0.0}
+    assert freshness.plan(tiers, NOW, "schedule")["weekly"]
+    assert freshness.plan(tiers, NOW, "workflow_dispatch", mode="all")["weekly"]
+    assert not freshness.plan(tiers, NOW, "workflow_dispatch", mode="auto")["weekly"]
 
 
 def test_history_once_per_utc_day_from_20_utc():
@@ -211,7 +235,7 @@ def test_history_once_per_utc_day_from_20_utc():
 
 def test_mark_records_attempts_and_rejects_unknown_tiers(tmp_path):
     freshness.mark(tmp_path, ["weekly", "history"], NOW)
-    assert freshness.load_tiers(tmp_path) == {"weekly": NOW, "history": NOW}
+    assert freshness.load_tiers(tmp_path) == {"weekly": NOW, "weekly:ok": 0.0, "history": NOW}
     with pytest.raises(ValueError):
         freshness.mark(tmp_path, ["fortnightly"], NOW)
     (tmp_path / "tiers.json").write_text("not json")
@@ -495,7 +519,60 @@ def test_weekly_refresh_budget_and_oldest_first(tmp_path, monkeypatch):
     times.write_text("{}")
     assert asyncio.run(refresh_live.main(("a-list", "b-list", "c-list"), budget=1.2)) == 3
     assert set(json.loads(times.read_text())) == {"a-list"}
-    assert refresh_live.oldest_first(("a-list", "b-list", "c-list"))[:2] == ("b-list", "c-list")
+    # c was never tried; b timed out in the first run (its attempt is
+    # recorded), so c goes first, then b.
+    assert refresh_live.oldest_first(("a-list", "b-list", "c-list"))[:2] == ("c-list", "b-list")
+
+
+def test_weekly_layers_that_keep_failing_go_last_and_a_rotated_set_finishes(tmp_path, monkeypatch):
+    import asyncio
+    import time
+
+    import refresh_live
+
+    from app.layers import service as svc
+
+    names = ("a-list", "b-list", "c-list")
+    out = make_site(tmp_path / "data", {}, dict.fromkeys(names, 0), {})
+    times = out / "layer_times.json"
+    times.write_text(json.dumps({"a-list": NOW, "b-list": NOW - H, "c-list": NOW - 2 * H}))
+    monkeypatch.setattr(refresh_live, "OUT", out)
+    monkeypatch.setattr(svc, "LAYER_TIMES", times)
+
+    class Layer:
+        def __init__(self, name):
+            self.name = name
+
+    class FakeLayers:
+        def __init__(self, **_kw):
+            pass
+
+        def list_layers(self):
+            return [Layer(n) for n in names]
+
+        def is_available(self, _layer):
+            return True
+
+        async def get_bytes(self, name):
+            if name == "c-list":
+                raise RuntimeError("server down")
+            await asyncio.sleep(3 if name == "b-list" else 0)
+            return fc(2).encode()
+
+    monkeypatch.setattr(refresh_live, "LayerService", FakeLayers)
+    monkeypatch.setattr(refresh_live, "sync_catalog", lambda c, _l, _s: c)
+    assert refresh_live.oldest_first(names)[0] == "c-list"
+    # c fails: its attempt is recorded, so it moves behind the others.
+    assert asyncio.run(refresh_live.main(("c-list",))) == 0
+    assert refresh_live.oldest_first(names)[-1] == "c-list"
+    # Budget runs out on b with a never-tried layer left: unfinished (exit 3).
+    times.write_text(json.dumps({}))
+    (out / "layer_attempts.json").write_text("{}")
+    assert asyncio.run(refresh_live.main(("b-list", "a-list"), budget=1.5)) == 3
+    # The same, but every layer left out was refreshed recently: finished.
+    recent = time.time() - 3600
+    times.write_text(json.dumps({"a-list": recent, "b-list": recent}))
+    assert asyncio.run(refresh_live.main(("b-list", "a-list"), budget=1.5)) == 0
 
 
 def test_workflow_plans_by_age_and_carries_live_state():

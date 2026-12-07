@@ -1,13 +1,15 @@
 import type { HelpCopy } from "../../help/copy";
 import { useI18n } from "../../i18n";
+import { lazy, Suspense } from "react";
 import { WagesTool } from "./WagesTool";
 import { HeatTool } from "./HeatTool";
-import { SmokeTool } from "./SmokeTool";
-import { InjuryTool } from "./InjuryTool";
-import { SMOKE_COPY } from "../../help/smoke-copy";
-import { INJURY_COPY } from "../../help/injury-copy";
+import { TAB_LABELS } from "../../help/tab-labels";
 
 import type { WorkView } from "../../help/target";
+
+// Smoke and injury load only when opened.
+const SmokeTool = lazy(() => import("./SmokeTool").then((m) => ({ default: m.SmokeTool })));
+const InjuryTool = lazy(() => import("./InjuryTool").then((m) => ({ default: m.InjuryTool })));
 
 /** Work tab: unpaid wages, today's heat rules, wildfire smoke, and getting hurt at work. */
 export function WorkHelp({ c, view, onView, onLegal }: { c: HelpCopy; view: WorkView; onView: (v: WorkView) => void; onLegal: () => void }) {
@@ -15,8 +17,8 @@ export function WorkHelp({ c, view, onView, onLegal }: { c: HelpCopy; view: Work
   const views: [WorkView, string][] = [
     ["wages", c.workViewWages],
     ["heat", c.workViewHeat],
-    ["smoke", SMOKE_COPY[lang].view],
-    ["injury", INJURY_COPY[lang].view],
+    ["smoke", TAB_LABELS.smoke[lang]],
+    ["injury", TAB_LABELS.injury[lang]],
   ];
   return (
     <>
@@ -29,8 +31,17 @@ export function WorkHelp({ c, view, onView, onLegal }: { c: HelpCopy; view: Work
       </div>
       {view === "wages" && <WagesTool c={c} onLegal={onLegal} />}
       {view === "heat" && <HeatTool c={c} />}
-      {view === "smoke" && <SmokeTool c={c} onLegal={onLegal} />}
-      {view === "injury" && <InjuryTool c={c} onLegal={onLegal} />}
+      {(view === "smoke" || view === "injury") && (
+        <Suspense
+          fallback={
+            <p className="hf__hint" role="status">
+              {c.loading}
+            </p>
+          }
+        >
+          {view === "smoke" ? <SmokeTool c={c} onLegal={onLegal} /> : <InjuryTool c={c} onLegal={onLegal} />}
+        </Suspense>
+      )}
     </>
   );
 }

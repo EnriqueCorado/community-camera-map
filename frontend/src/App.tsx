@@ -46,7 +46,13 @@ function readPanelOpen(): boolean {
 export default function App() {
   const { t, lang, locale } = useI18n();
   const [state, retryCameras] = useCameras();
-  const { layers: overlayInfos, ensureStates } = useLayers();
+  // "Try again" reloads the camera list and, if it failed too, the layer catalog.
+  const [reloadKey, setReloadKey] = useState(0);
+  const retryLoad = useCallback(() => {
+    retryCameras();
+    setReloadKey((k) => k + 1);
+  }, [retryCameras]);
+  const { layers: overlayInfos, ensureStates } = useLayers(reloadKey);
 
   // Decode shareable state from the URL hash once, at startup.
   const initial = useMemo(() => decodeState(window.location.hash, INITIAL_LAYERS), []);
@@ -183,7 +189,7 @@ export default function App() {
       <div className="screen screen--error" role="alert">
         <h1 className="screen__title">{t("loadErrorTitle")}</h1>
         <p>{t("loadErrorBody")}</p>
-        <button type="button" className="screen__retry" onClick={retryCameras}>
+        <button type="button" className="screen__retry" onClick={retryLoad}>
           {t("loadRetry")}
         </button>
         {/* The prerendered help pages are separate files, so they open even

@@ -198,10 +198,13 @@ function issueBody(cfg: Config, liveAt: string, ageMin: number, dispatch: Report
   ].join("\n");
 }
 
+// Closes only once the data is this much under the stale age, so data hovering
+// near it doesn't open and close the issue every 15 minutes.
+const CLOSE_MARGIN_MIN = 10;
+
 async function syncIssue(
   gh: GitHub,
   cfg: Config,
-  stale: boolean,
   liveAt: string,
   ageMin: number,
   dispatch: Report["dispatch"],
@@ -210,12 +213,15 @@ async function syncIssue(
   // Only collaborators can label issues, so the label marks the watchdog's own.
   const open = await gh.json<Issue[]>("GET", `/issues?state=open&labels=${LABEL}&per_page=20`);
   const mine = open.find((i) => !i.pull_request && i.title === TITLE);
+  const stale = ageMin > (mine ? cfg.staleAfterMin - CLOSE_MARGIN_MIN : cfg.staleAfterMin);
   if (!stale) {
     if (!mine) return "none";
+    // Close first: if the comment then fails, the next check finds no open
+    // issue instead of commenting again every 15 minutes.
+    await gh.json("PATCH", `/issues/${mine.number}`, { state: "closed", state_reason: "completed" });
     await gh.json("POST", `/issues/${mine.number}/comments`, {
       body: `Fresh again: live layers updated ${liveAt}.`,
     });
-    await gh.json("PATCH", `/issues/${mine.number}`, { state: "closed", state_reason: "completed" });
     return "closed";
   }
   const body = issueBody(cfg, liveAt, ageMin, dispatch, now);
@@ -257,7 +263,7 @@ export async function runWatchdog(env: Env, fetchFn: Fetch = fetch, now: number 
   let issue: Report["issue"] = "left as is";
   if (ageMin !== null && liveAt !== null) {
     try {
-      issue = await syncIssue(gh, cfg, ageMin > cfg.staleAfterMin, liveAt, ageMin, dispatch, now);
+      issue = await syncIssue(gh, cfg, liveAt, ageMin, dispatch, now);
     } catch (e) {
       issue = "failed";
       errors.push(e instanceof Error ? e.message : String(e));

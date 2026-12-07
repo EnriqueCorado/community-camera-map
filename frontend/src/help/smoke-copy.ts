@@ -1,3 +1,4 @@
+import { TAB_LABELS } from "./tab-labels";
 // Wording for "Smoke at work", written per language. Legal facts and their
 // citations live in smoke-facts.ts; shared strings (yes/no, sources, new
 // tab…) come from HelpCopy.
@@ -54,7 +55,7 @@ export interface SmokeCopy {
 }
 
 const en: SmokeCopy = {
-  view: "Smoke at work",
+  view: TAB_LABELS.smoke.en,
   lead: "When wildfire smoke makes the air unhealthy, California has a rule for work. See what your employer must do at today’s air quality, and how to report a problem.",
   step1: "1. Today’s air near you",
   city: "Your city",
@@ -104,7 +105,7 @@ const en: SmokeCopy = {
 };
 
 const es: SmokeCopy = {
-  view: "Humo en el trabajo",
+  view: TAB_LABELS.smoke.es,
   lead: "Cuando el humo de los incendios hace que el aire no sea sano, California tiene una regla para el trabajo. Vea lo que su empleador debe hacer con la calidad del aire de hoy, y cómo reportar un problema.",
   step1: "1. El aire de hoy cerca de usted",
   city: "Su ciudad",
