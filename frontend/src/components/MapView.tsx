@@ -870,6 +870,10 @@ export function MapView({
     if (!map || !flyTo) return;
     if (prefersReducedMotion()) {
       map.jumpTo({ center: flyTo.center, zoom: flyTo.zoom });
+      // A jump is instant: before the map's "load" the moveend listener that
+      // reports the view isn't attached yet, so report it here (the shareable
+      // URL would otherwise keep the old view).
+      onViewRef.current({ center: flyTo.center, zoom: flyTo.zoom });
       return;
     }
     // A smooth arc whose length follows the distance: a hop across town is
