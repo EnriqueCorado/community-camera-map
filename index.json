@@ -439,6 +439,14 @@
    "smoke-haze",
    "power-outages",
    "weather-alerts"
+  ],
+  "2026-12-07": [
+   "quakes",
+   "wildfire-perimeters",
+   "fire-hotspots",
+   "smoke-haze",
+   "power-outages",
+   "weather-alerts"
   ]
  }
 }
