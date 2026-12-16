@@ -1,15 +1,20 @@
 [
-  "al-baldwin-road-notices",
-  "al-baldwin-road-projects",
   "al-mobile-parcels",
-  "ca-riverside-county-supervisor-districts",
-  "ca-sf-parcels-zoning",
   "nc-durham-trash-days",
-  "ri-pvd-council-wards",
-  "ri-pvd-neighborhoods",
-  "ri-pvd-police-districts",
+  "ri-dam-inundation",
+  "sd-minnehaha-zoning",
+  "tx-air-monitors",
+  "tx-dry-cleaner-sites",
+  "tx-groundwater-districts",
+  "tx-landfills",
+  "tx-leaking-tanks",
+  "tx-school-lead-testing",
+  "tx-water-districts",
+  "vi-shelters",
+  "vt-cyanobacteria-reports",
   "wi-brown-warning-sirens",
   "wi-green-bay-elementary-attendance",
   "wi-green-bay-high-attendance",
-  "wi-green-bay-middle-attendance"
+  "wi-green-bay-middle-attendance",
+  "wi-outagamie-zoning"
 ]
