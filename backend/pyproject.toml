@@ -13,7 +13,7 @@ dependencies = [
     "pydantic-settings>=2.6,<3",
     "pillow>=13.0,<14",
     # Pure-Python PDF text extraction for the DOJ EOIR roster bake (no deps).
-    "pypdf>=6.21.0,<7",
+    "pypdf>=6.21.0,<8",
     # CA bundle for the one state server that omits its intermediate cert
     # (state_bakes.py); already in the tree via httpx, declared since we import it.
     "certifi>=2026.10.19",
